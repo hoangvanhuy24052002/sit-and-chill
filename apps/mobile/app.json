@@ -20,13 +20,21 @@
       "expo-localization",
       [
         "expo-splash-screen",
-        { "backgroundColor": "#FFFBF3" }
+        {
+          "backgroundColor": "#FFFBF3"
+        }
       ],
       [
         "@stripe/stripe-react-native",
-        { "merchantIdentifier": "merchant.ca.sitchill.app", "enableGooglePay": true }
-      ]
+        {
+          "merchantIdentifier": "merchant.ca.sitchill.app",
+          "enableGooglePay": true
+        }
+      ],
+      "expo-sharing"
     ],
-    "experiments": { "typedRoutes": false }
+    "experiments": {
+      "typedRoutes": false
+    }
   }
 }

@@ -18,9 +18,20 @@ packages/
   api-client/     Supabase queries, HTTP client for /api, Realtime subscriptions
 supabase/
   migrations/     Schema, row-level security, order and payment functions, Realtime triggers
-  seed.sql        Store, hours, taxes, menu, demo users
+  seed.sql        Store, hours, taxes, demo users
+  seeds/menu.sql  The menu: 5 categories, 33 items, shared option groups (safe to re-run)
   tests/          pgTAP database tests
 ```
+
+## What customers see
+
+- **Names in their language first.** English, French or Vietnamese is the big name, with the Vietnamese name underneath (English underneath in the Vietnamese app). Names wrap and are never cut off.
+- **Home:** a greeting, Trending now, Your usuals (one-tap reorder when signed in), category chips and Uber Eats.
+- **Menu:** category tabs, Vegan and No-caffeine filters, and a "+" to add a drink with its usual options in 2 taps.
+- **Item:** option chips (only the ones that apply; Ice disappears for hot drinks), allergens and a caffeine meter.
+- **A sticky cart bar** with the count and total. Apple Pay / Google Pay come first at checkout.
+- **Order ready:** confetti, a lantern glow, a big pickup number, haptics on phones, and "Share my drink".
+- **Night Chill:** a dark theme with neon accents. On the web, switch it from the header or the Account page; in the app, from Account. Animations stop when the device asks for reduced motion.
 
 ## Requirements
 
@@ -40,6 +51,8 @@ cp apps/mobile/.env.example apps/mobile/.env
 pnpm dev                          # web app at http://localhost:3000
 ```
 
+On Windows with Smart App Control, the root `pnpm dev` (which uses turbo) can be blocked; run `pnpm dev` inside `apps/web` instead.
+
 The example env files already contain the standard local Supabase keys, so nothing else is needed. Without Stripe keys, checkout uses the **built-in payment simulator**: a "Pay … (test simulator)" button marks the order paid.
 
 | What | Where |
@@ -51,7 +64,8 @@ The example env files already contain the standard local Supabase keys, so nothi
 
 Useful database commands:
 
-- `pnpm db:reset` re-applies the migrations and seed, wiping local data.
+- `pnpm db:reset` re-applies the migrations and both seeds (`seed.sql`, then `seeds/menu.sql`), wiping local data.
+- `pnpm db:seed:menu` reloads just the menu without touching orders, users or settings.
 - `pnpm db:test` runs the database tests.
 - `pnpm db:stop` stops the stack.
 
@@ -142,7 +156,8 @@ CI (`.github/workflows/ci.yml`) runs three jobs on every push and pull request:
 
 ## Change the content
 
-- **Menu, prices, photos, sold-out:** Staff → Menu. Photos upload to the `menu-images` Storage bucket.
+- **Menu, prices, photos, sold-out:** Staff → Menu. Each item has a Regular and an optional Large price, badges (Best Seller, Must Try, Vegan), allergens, caffeine level, tax category (owner only) and the option groups that apply. Option prices (milk, extra shot, toppings…) are shared and edited once. Photos upload to the `menu-images` Storage bucket.
+- **Reload the standard menu:** `pnpm db:seed:menu`. It updates items by slug (no duplicates), keeps sold-out flags and uploaded photos, and hides items that are not in the file.
 - **Hours, pause ordering, lead time, Uber Eats link, tax rates:** Staff → Settings. The Uber Eats button says "Coming soon" until an `https://` link is saved.
 - **Store address, phone, email:** the `stores` table (Supabase Studio), or `supabase/seed.sql` for fresh installs.
 - **Text in all three languages:** `packages/core/src/i18n/{en,fr,vi}.ts`.

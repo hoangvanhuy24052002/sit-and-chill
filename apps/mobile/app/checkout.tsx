@@ -11,10 +11,11 @@ import { useCart } from '@/lib/cart';
 import { errorKey } from '@/lib/errors';
 import { useI18n } from '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
-import { colors, s } from '@/lib/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function Checkout() {
   const { t, locale } = useI18n();
+  const { c, s } = useTheme();
   const cart = useCart();
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const [name, setName] = useState('');
@@ -91,13 +92,13 @@ export default function Checkout() {
       <View style={s.card}>
         <Text style={s.h2} accessibilityRole="header">{t('checkout.contact')}</Text>
         <Text style={[s.body, s.bold]}>{t('checkout.name')}</Text>
-        <TextInput style={s.input} value={name} onChangeText={setName} autoComplete="name" accessibilityLabel={t('checkout.name')} />
+        <TextInput style={s.input} placeholderTextColor={c.muted} value={name} onChangeText={setName} autoComplete="name" accessibilityLabel={t('checkout.name')} />
         <Text style={[s.body, s.bold]}>{t('checkout.email')}</Text>
         <TextInput style={s.input} value={email} onChangeText={setEmail} autoComplete="email" keyboardType="email-address" autoCapitalize="none" accessibilityLabel={t('checkout.email')} />
         <Text style={[s.body, s.bold]}>{t('checkout.phone')} ({t('common.optional')})</Text>
         <TextInput style={s.input} value={phone} onChangeText={setPhone} autoComplete="tel" keyboardType="phone-pad" accessibilityLabel={t('checkout.phone')} />
         <View style={[s.row, { marginTop: 8 }]}>
-          <Switch value={marketing} onValueChange={setMarketing} accessibilityLabel={t('checkout.marketing')} trackColor={{ true: colors.lacquer[600] }} />
+          <Switch value={marketing} onValueChange={setMarketing} accessibilityLabel={t('checkout.marketing')} trackColor={{ true: c.primary, false: c.line }} />
           <Text style={[s.muted, { flex: 1 }]}>{t('checkout.marketing')}</Text>
         </View>
       </View>
@@ -118,11 +119,15 @@ export default function Checkout() {
               onPress={() => setPickup(o.key)}
               style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, opacity: o.disabled ? 0.45 : 1 }}
             >
-              <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.coffee[800], backgroundColor: pickup === o.key ? colors.lacquer[600] : colors.white }} />
+              <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: c.lineStrong, backgroundColor: pickup === o.key ? c.primary : c.surface }} />
               <Text style={s.body}>{o.label}</Text>
             </Pressable>
           ))
         )}
+      </View>
+      <View style={[s.card, { backgroundColor: c.blueSoft }]}>
+        <Text style={[s.body, s.bold]}>{t('checkout.express')}</Text>
+        <Text style={s.muted}>{t('home.step2')}</Text>
       </View>
       <Text style={s.muted}>{t('checkout.privacyNote')}</Text>
       {error && <Text style={s.error} accessibilityRole="alert">{error}</Text>}

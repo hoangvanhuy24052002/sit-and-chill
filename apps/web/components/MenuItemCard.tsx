@@ -1,37 +1,60 @@
 import Link from 'next/link';
 import { formatCAD, itemDisplayName, startingPrice, type Locale, type MenuItem, type Translate } from '@sitchill/core';
+import { Badges } from './Badges';
+import { ItemName } from './ItemName';
 import { MenuImage } from './MenuImage';
+import { QuickAddButton } from './QuickAddButton';
 
-export function MenuItemCard({ item, locale, t }: { item: MenuItem; locale: Locale; t: Translate }) {
+/**
+ * Menu card: big drink photo as the hero, sticker badges, English-first name,
+ * price(s) and a quick-add "+" (default options). Tapping the card customizes.
+ * Works in server and client trees (no hooks of its own).
+ */
+export function MenuItemCard({
+  item,
+  locale,
+  t,
+  className = '',
+  priority = false,
+}: {
+  item: MenuItem;
+  locale: Locale;
+  t: Translate;
+  className?: string;
+  priority?: boolean;
+}) {
   const name = itemDisplayName(item, locale);
-  const price = formatCAD(startingPrice(item), locale);
+  const price =
+    item.priceLargeCents !== null
+      ? t('menu.regularLarge', {
+          regular: formatCAD(item.priceRegularCents, locale),
+          large: formatCAD(item.priceLargeCents, locale),
+        })
+      : formatCAD(startingPrice(item), locale);
   return (
-    <li className="card group overflow-hidden">
-      <Link
-        href={`/menu/${item.slug}`}
-        className="flex h-full flex-col focus-visible:outline-offset-[-3px]"
-        data-testid={`menu-item-${item.slug}`}
-      >
-        <MenuImage src={item.imageUrl} alt="" className="aspect-[4/3]" />
-        <div className="flex flex-1 flex-col gap-1 p-4">
-          <h3 className="text-xl font-bold" lang="vi">
-            {name.primary}
-          </h3>
-          <p className="text-sm text-coffee-600">{name.secondary}</p>
-          <div className="mt-auto flex items-center justify-between pt-3">
-            <span className="font-semibold">{t('menu.from', { price })}</span>
-            {item.isSoldOut ? (
-              <span className="rounded-full bg-lacquer-100 px-3 py-1 text-sm font-semibold text-lacquer-700">
-                {t('menu.soldOut')}
-              </span>
-            ) : (
-              <span className="text-sm font-semibold text-stool-blue-600 group-hover:underline">
-                {t('menu.customize')} →
-              </span>
-            )}
-          </div>
+    <li className={`card group relative flex flex-col overflow-hidden transition-transform hover:-translate-y-1 ${className}`}>
+      <div className="relative">
+        <MenuImage src={item.imageUrl} alt="" className="aspect-[4/3]" priority={priority} />
+        <Badges badges={item.badges} t={t} className="absolute left-3 top-3" />
+        {item.isSoldOut && (
+          <span className="absolute inset-x-0 bottom-0 bg-inverse/90 py-1.5 text-center font-bold text-on-inverse">
+            {t('menu.soldOut')}
+          </span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <Link
+          href={`/menu/${item.slug}`}
+          data-testid={`menu-item-${item.slug}`}
+          className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-[var(--radius-lg)] focus-visible:after:outline focus-visible:after:outline-3 focus-visible:after:outline-focus"
+        >
+          <ItemName name={name} size="card" as="h3" />
+        </Link>
+        <div className="mt-auto flex items-end justify-between gap-3">
+          <p className="text-price font-extrabold leading-tight">{price}</p>
+          {!item.isSoldOut && <QuickAddButton item={item} />}
         </div>
-      </Link>
+      </div>
     </li>
   );
 }

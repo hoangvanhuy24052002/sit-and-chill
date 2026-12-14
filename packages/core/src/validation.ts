@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MAX_LINE_QUANTITY } from './pricing.ts';
-import { LOCALES, ORDER_STATUSES } from './types.ts';
+import { ALLERGENS, BADGES, CAFFEINE_LEVELS, LOCALES, ORDER_STATUSES, TAX_CATEGORY_CODES } from './types.ts';
 import { isHttpsUrl } from './uberEats.ts';
 
 /* ------------------------------------------------------------------ */
@@ -227,30 +227,59 @@ const imageUrlSchema = z
     message: 'Must be a URL or a /path',
   });
 
-export const menuItemCreateSchema = z.object({
+/** Editable item fields (no defaults here, so a PATCH only changes what it sends). */
+const menuItemFields = {
   categoryId: uuidSchema,
-  slug: slugSchema,
   nameVi: z.string().trim().min(1).max(80),
   nameEn: z.string().trim().min(1).max(80),
   nameFr: z.string().trim().min(1).max(80),
-  descriptionEn: z.string().trim().max(500).default(''),
-  descriptionFr: z.string().trim().max(500).default(''),
-  descriptionVi: z.string().trim().max(500).default(''),
-  basePriceCents: z.int().min(0).max(10_000),
-  imageUrl: imageUrlSchema.default(''),
-  taxCategoryCode: z.string().min(1).max(40),
-  isVisible: z.boolean().default(true),
-  isSoldOut: z.boolean().default(false),
-  sortOrder: z.int().min(0).max(10_000).default(100),
-  /** Copy the option set (size, sweetness, …) from an existing item. */
-  copyOptionsFromItemId: uuidSchema.optional(),
-});
+  descriptionEn: z.string().trim().max(500),
+  descriptionFr: z.string().trim().max(500),
+  descriptionVi: z.string().trim().max(500),
+  priceRegularCents: z.int().min(0).max(10_000),
+  /** null = single size. */
+  priceLargeCents: z.int().min(0).max(10_000).nullable(),
+  badges: z.array(z.enum(BADGES)).max(BADGES.length),
+  allergens: z.array(z.enum(ALLERGENS)).max(ALLERGENS.length),
+  caffeine: z.enum(CAFFEINE_LEVELS),
+  imageUrl: imageUrlSchema,
+  taxCategoryCode: z.enum(TAX_CATEGORY_CODES),
+  isVisible: z.boolean(),
+  isSoldOut: z.boolean(),
+  sortOrder: z.int().min(0).max(10_000),
+  /** Option groups that apply (size is managed from the two prices). */
+  optionGroupIds: z.array(uuidSchema).max(20),
+};
+
+const largeNotBelowRegular = (v: { priceRegularCents?: number; priceLargeCents?: number | null }) =>
+  v.priceLargeCents == null || v.priceRegularCents === undefined || v.priceLargeCents >= v.priceRegularCents;
+
+export const menuItemCreateSchema = z
+  .object({
+    ...menuItemFields,
+    slug: slugSchema,
+    descriptionEn: menuItemFields.descriptionEn.default(''),
+    descriptionFr: menuItemFields.descriptionFr.default(''),
+    descriptionVi: menuItemFields.descriptionVi.default(''),
+    priceLargeCents: menuItemFields.priceLargeCents.default(null),
+    badges: menuItemFields.badges.default([]),
+    allergens: menuItemFields.allergens.default([]),
+    caffeine: menuItemFields.caffeine.default('none'),
+    imageUrl: imageUrlSchema.default(''),
+    taxCategoryCode: menuItemFields.taxCategoryCode.default('GST_ONLY'),
+    isVisible: z.boolean().default(true),
+    isSoldOut: z.boolean().default(false),
+    sortOrder: menuItemFields.sortOrder.default(100),
+    optionGroupIds: menuItemFields.optionGroupIds.default([]),
+  })
+  .refine(largeNotBelowRegular, { message: 'Large price must be at least the regular price', path: ['priceLargeCents'] });
 export type MenuItemCreate = z.infer<typeof menuItemCreateSchema>;
 
-export const menuItemPatchSchema = menuItemCreateSchema
-  .omit({ copyOptionsFromItemId: true, slug: true })
+export const menuItemPatchSchema = z
+  .object(menuItemFields)
   .partial()
-  .refine((v) => Object.keys(v).length > 0, 'Nothing to update');
+  .refine((v) => Object.keys(v).length > 0, 'Nothing to update')
+  .refine(largeNotBelowRegular, { message: 'Large price must be at least the regular price', path: ['priceLargeCents'] });
 export type MenuItemPatch = z.infer<typeof menuItemPatchSchema>;
 
 export const choicePatchSchema = z

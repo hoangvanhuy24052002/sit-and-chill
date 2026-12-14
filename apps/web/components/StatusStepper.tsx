@@ -19,16 +19,16 @@ export function StatusStepper({ status }: { status: OrderStatus }) {
               className={`grid h-10 w-10 place-items-center rounded-full border-2 font-bold ${
                 active
                   ? step === 'ready'
-                    ? 'ready-pulse border-lantern-500 bg-lantern-500 text-coffee-900'
-                    : 'border-lacquer-600 bg-lacquer-600 text-white'
+                    ? 'ready-pulse border-mango bg-mango text-ink'
+                    : 'border-primary bg-primary text-on-primary'
                   : done
-                    ? 'border-bamboo-600 bg-bamboo-600 text-white'
-                    : 'border-cream-300 bg-white text-coffee-500'
+                    ? 'border-success bg-success text-on-success'
+                    : 'border-line bg-surface text-muted'
               }`}
             >
               {done ? '✓' : i + 1}
             </span>
-            <span className={`text-sm ${active ? 'font-bold' : 'text-coffee-700'}`}>
+            <span className={`text-sm ${active ? 'font-bold' : 'text-muted'}`}>
               {t(`order.status.${step}`)}
               {done && <span className="sr-only"> ✓</span>}
             </span>

@@ -23,27 +23,7 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "item_options": {
-                  Row: {
-                    "code": string,"id": string,"is_required": boolean,"item_id": string,"max_select": number,"min_select": number,"name_en": string,"name_fr": string,"name_vi": string,"selection_type": Database["public"]['Enums']["selection_type"],"sort_order": number
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "code": string,"id"?: string,"is_required"?: boolean,"item_id": string,"max_select"?: number,"min_select"?: number,"name_en": string,"name_fr": string,"name_vi": string,"selection_type"?: Database["public"]['Enums']["selection_type"],"sort_order"?: number
-                  }
-                  Update: {
-                    "code"?: string,"id"?: string,"is_required"?: boolean,"item_id"?: string,"max_select"?: number,"min_select"?: number,"name_en"?: string,"name_fr"?: string,"name_vi"?: string,"selection_type"?: Database["public"]['Enums']["selection_type"],"sort_order"?: number
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "item_options_item_id_fkey"
-      columns: ["item_id"]
-isOneToOne: false
-      referencedRelation: "menu_items"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"menu_categories": {
+            "menu_categories": {
                   Row: {
                     "id": string,"is_visible": boolean,"name_en": string,"name_fr": string,"name_vi": string,"slug": string,"sort_order": number,"store_id": string
                   }
@@ -63,16 +43,48 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"menu_items": {
+                },"menu_item_option_groups": {
                   Row: {
-                    "base_price_cents": number,"category_id": string,"created_at": string,"description_en": string,"description_fr": string,"description_vi": string,"id": string,"image_url": string | null,"is_sold_out": boolean,"is_visible": boolean,"name_en": string,"name_fr": string,"name_vi": string,"slug": string,"sort_order": number,"store_id": string,"tax_category_code": string,"updated_at": string
+                    "default_choice_id": string | null,"group_id": string,"item_id": string,"sort_order": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "base_price_cents": number,"category_id": string,"created_at"?: string,"description_en"?: string,"description_fr"?: string,"description_vi"?: string,"id"?: string,"image_url"?: string | null,"is_sold_out"?: boolean,"is_visible"?: boolean,"name_en": string,"name_fr": string,"name_vi": string,"slug": string,"sort_order"?: number,"store_id": string,"tax_category_code": string,"updated_at"?: string
+                    "default_choice_id"?: string | null,"group_id": string,"item_id": string,"sort_order"?: number
                   }
                   Update: {
-                    "base_price_cents"?: number,"category_id"?: string,"created_at"?: string,"description_en"?: string,"description_fr"?: string,"description_vi"?: string,"id"?: string,"image_url"?: string | null,"is_sold_out"?: boolean,"is_visible"?: boolean,"name_en"?: string,"name_fr"?: string,"name_vi"?: string,"slug"?: string,"sort_order"?: number,"store_id"?: string,"tax_category_code"?: string,"updated_at"?: string
+                    "default_choice_id"?: string | null,"group_id"?: string,"item_id"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "menu_item_option_groups_group_id_default_choice_id_fkey"
+      columns: ["group_id","default_choice_id"]
+isOneToOne: false
+      referencedRelation: "option_group_choices"
+      referencedColumns: ["group_id","id"]
+    },{
+      foreignKeyName: "menu_item_option_groups_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "option_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "menu_item_option_groups_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "menu_items"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"menu_items": {
+                  Row: {
+                    "allergens": (string)[],"badges": (string)[],"caffeine": string,"category_id": string,"created_at": string,"description_en": string,"description_fr": string,"description_vi": string,"id": string,"image_url": string | null,"is_sold_out": boolean,"is_visible": boolean,"name_en": string,"name_fr": string,"name_vi": string,"price_large_cents": number | null,"price_regular_cents": number,"slug": string,"sort_order": number,"store_id": string,"tax_category_code": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allergens"?: (string)[],"badges"?: (string)[],"caffeine"?: string,"category_id": string,"created_at"?: string,"description_en"?: string,"description_fr"?: string,"description_vi"?: string,"id"?: string,"image_url"?: string | null,"is_sold_out"?: boolean,"is_visible"?: boolean,"name_en": string,"name_fr": string,"name_vi": string,"price_large_cents"?: number | null,"price_regular_cents": number,"slug": string,"sort_order"?: number,"store_id": string,"tax_category_code"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "allergens"?: (string)[],"badges"?: (string)[],"caffeine"?: string,"category_id"?: string,"created_at"?: string,"description_en"?: string,"description_fr"?: string,"description_vi"?: string,"id"?: string,"image_url"?: string | null,"is_sold_out"?: boolean,"is_visible"?: boolean,"name_en"?: string,"name_fr"?: string,"name_vi"?: string,"price_large_cents"?: number | null,"price_regular_cents"?: number,"slug"?: string,"sort_order"?: number,"store_id"?: string,"tax_category_code"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -95,23 +107,43 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
-                },"option_choices": {
+                },"option_group_choices": {
                   Row: {
-                    "code": string,"id": string,"is_available": boolean,"is_default": boolean,"name_en": string,"name_fr": string,"name_vi": string,"option_id": string,"price_delta_cents": number,"sort_order": number
+                    "code": string,"group_id": string,"id": string,"is_available": boolean,"is_default": boolean,"name_en": string,"name_fr": string,"name_vi": string,"price_delta_cents": number,"sort_order": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "code": string,"id"?: string,"is_available"?: boolean,"is_default"?: boolean,"name_en": string,"name_fr": string,"name_vi": string,"option_id": string,"price_delta_cents"?: number,"sort_order"?: number
+                    "code": string,"group_id": string,"id"?: string,"is_available"?: boolean,"is_default"?: boolean,"name_en": string,"name_fr": string,"name_vi": string,"price_delta_cents"?: number,"sort_order"?: number
                   }
                   Update: {
-                    "code"?: string,"id"?: string,"is_available"?: boolean,"is_default"?: boolean,"name_en"?: string,"name_fr"?: string,"name_vi"?: string,"option_id"?: string,"price_delta_cents"?: number,"sort_order"?: number
+                    "code"?: string,"group_id"?: string,"id"?: string,"is_available"?: boolean,"is_default"?: boolean,"name_en"?: string,"name_fr"?: string,"name_vi"?: string,"price_delta_cents"?: number,"sort_order"?: number
                   }
                   Relationships: [
                     {
-      foreignKeyName: "option_choices_option_id_fkey"
-      columns: ["option_id"]
+      foreignKeyName: "option_group_choices_group_id_fkey"
+      columns: ["group_id"]
 isOneToOne: false
-      referencedRelation: "item_options"
+      referencedRelation: "option_groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"option_groups": {
+                  Row: {
+                    "code": string,"id": string,"is_required": boolean,"max_select": number,"min_select": number,"name_en": string,"name_fr": string,"name_vi": string,"selection_type": Database["public"]['Enums']["selection_type"],"sort_order": number,"store_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"id"?: string,"is_required"?: boolean,"max_select"?: number,"min_select"?: number,"name_en": string,"name_fr": string,"name_vi": string,"selection_type"?: Database["public"]['Enums']["selection_type"],"sort_order"?: number,"store_id": string
+                  }
+                  Update: {
+                    "code"?: string,"id"?: string,"is_required"?: boolean,"max_select"?: number,"min_select"?: number,"name_en"?: string,"name_fr"?: string,"name_vi"?: string,"selection_type"?: Database["public"]['Enums']["selection_type"],"sort_order"?: number,"store_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "option_groups_store_id_fkey"
+      columns: ["store_id"]
+isOneToOne: false
+      referencedRelation: "stores"
       referencedColumns: ["id"]
     }
                   ]

@@ -133,10 +133,18 @@ describe('i18n', () => {
   it('interpolates variables', () => {
     expect(translate('fr', 'item.addToCart', { price: '5,75 $' })).toBe('Ajouter au panier · 5,75 $');
   });
-  it('shows Vietnamese names first with a translation underneath', () => {
+  it('shows the UI language name first and Vietnamese underneath', () => {
     const c = makeCoffee();
-    expect(itemDisplayName(c, 'en')).toEqual({ primary: 'Cà Phê Sữa Đá', secondary: 'Iced Coffee with Condensed Milk' });
-    expect(itemDisplayName(c, 'fr').secondary).toBe('Café glacé au lait concentré');
+    expect(itemDisplayName(c, 'en')).toEqual({
+      primary: 'Iced Coffee with Condensed Milk',
+      secondary: 'Cà Phê Sữa Đá',
+      primaryLang: 'en',
+      secondaryLang: 'vi',
+    });
+    expect(itemDisplayName(c, 'fr')).toMatchObject({ primary: 'Café glacé au lait concentré', secondary: 'Cà Phê Sữa Đá' });
+    expect(itemDisplayName(c, 'vi')).toMatchObject({ primary: 'Cà Phê Sữa Đá', secondary: 'Iced Coffee with Condensed Milk' });
+    // No duplicate subtitle when the names match.
+    expect(itemDisplayName({ nameEn: 'Matcha Latte', nameFr: 'Matcha latte', nameVi: 'Matcha Latte' }, 'en').secondary).toBe('');
   });
   it('formats CAD per locale', () => {
     expect(formatCAD(575, 'en')).toBe('$5.75');

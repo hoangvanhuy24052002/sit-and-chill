@@ -1,4 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+/** Option chips hide the native radio under the label, so tap the chip like a user would. */
+async function pick(page: Page, name: RegExp) {
+  const radio = page.getByRole('radio', { name });
+  await page.locator('label', { has: radio }).click();
+  await expect(radio).toBeChecked();
+}
 
 test.describe('customer checkout → staff board → live status', () => {
   test('orders a customized iced coffee and follows it to Ready', async ({ page, browser }) => {
@@ -6,25 +13,27 @@ test.describe('customer checkout → staff board → live status', () => {
     await page.goto('/menu');
     await expect(page.getByTestId('uber-eats-button').first()).toHaveAttribute('data-state', 'coming-soon');
     await page.getByTestId('menu-item-ca-phe-sua-da').click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Cà Phê Sữa Đá' })).toBeVisible();
-    await page.getByRole('radio', { name: /Large/ }).check();
-    await page.getByRole('radio', { name: /^50%/ }).check();
-    await page.getByRole('radio', { name: /Oat milk/ }).check();
-    // 5.75 + 1.00 + 0.75
+    await expect(page.getByRole('heading', { level: 1, name: 'Iced Coffee with Condensed Milk' })).toBeVisible();
+    await expect(page.getByText('Cà Phê Sữa Đá', { exact: true }).first()).toBeVisible();
+    await pick(page, /Large/);
+    await pick(page, /^50%/);
+    await pick(page, /Oat milk/);
+    // 5.75 regular → 6.75 large, + 0.75 oat milk
     await expect(page.getByTestId('add-to-cart')).toContainText('$7.50');
     await page.getByTestId('add-to-cart').click();
     await expect(page.getByText('Added to your cart')).toBeVisible();
 
-    // Add a PST-taxable soda
-    await page.goto('/menu/soda-chanh');
-    await page.getByTestId('add-to-cart').click();
-    await expect(page.getByText('Added to your cart')).toBeVisible();
+    // Quick add a GST+PST soda straight from the menu (2 taps: Soda tab, +)
+    await page.goto('/menu');
+    await page.getByTestId('category-tab-soda').click();
+    await page.getByTestId('quick-add-soda-chanh').click();
+    await expect(page.getByTestId('cart-bar')).toContainText('$12.50');
 
     // Cart: server quote with GST on everything and PST only on the soda
     await page.goto('/cart');
-    await expect(page.getByTestId('tax-GST')).toContainText('$0.62'); // 5% of 12.45 = 0.6225
-    await expect(page.getByTestId('tax-PST')).toContainText('$0.35'); // 7% of 4.95 = 0.3465
-    await expect(page.getByTestId('total')).toContainText('$13.42');
+    await expect(page.getByTestId('tax-GST')).toContainText('$0.63'); // 5% of 12.50 = 0.625
+    await expect(page.getByTestId('tax-PST')).toContainText('$0.35'); // 7% of 5.00 (soda only)
+    await expect(page.getByTestId('total')).toContainText('$13.48');
     await page.getByTestId('go-to-checkout').click();
 
     // Checkout as guest
@@ -56,7 +65,7 @@ test.describe('customer checkout → staff board → live status', () => {
 
     // Customer sees Ready live (Realtime broadcast, with polling as backup)
     await expect(page.getByTestId('order-status')).toHaveAttribute('data-status', 'ready');
-    await expect(page.getByText('Your order is ready')).toBeVisible();
+    await expect(page.getByTestId('order-headline')).toContainText('It’s ready! Come grab it');
     await staffContext.close();
   });
 

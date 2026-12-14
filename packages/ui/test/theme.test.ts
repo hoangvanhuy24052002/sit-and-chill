@@ -2,7 +2,44 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { renderThemeCss } from '../src/css.ts';
-import { colors, contrastRatio } from '../src/index.ts';
+import { contrastRatio, fontSizes, themes, type ThemeColors } from '../src/index.ts';
+
+type Pair = [keyof ThemeColors, keyof ThemeColors];
+
+/** Every text/background pair components use (WCAG 2.1 AA: 4.5:1 for normal text). */
+const TEXT_PAIRS: Pair[] = [
+  ['ink', 'canvas'],
+  ['ink', 'surface'],
+  ['ink', 'surfaceAlt'],
+  ['muted', 'canvas'],
+  ['muted', 'surface'],
+  ['muted', 'surfaceAlt'],
+  ['muted', 'primarySoft'],
+  ['onPrimary', 'primary'],
+  ['onPrimary', 'primaryHover'],
+  ['primaryInk', 'canvas'],
+  ['primaryInk', 'surface'],
+  ['primaryInk', 'primarySoft'],
+  ['onBlue', 'blue'],
+  ['blueInk', 'canvas'],
+  ['blueInk', 'surface'],
+  ['blueInk', 'blueSoft'],
+  ['onMango', 'mango'],
+  ['mangoInk', 'surface'],
+  ['mangoInk', 'mangoSoft'],
+  ['onLotus', 'lotus'],
+  ['lotusInk', 'surface'],
+  ['lotusInk', 'lotusSoft'],
+  ['onSuccess', 'success'],
+  ['successInk', 'surface'],
+  ['successInk', 'successSoft'],
+  ['onInverse', 'inverse'],
+  ['ink', 'primarySoft'],
+  ['ink', 'mangoSoft'],
+  ['ink', 'blueSoft'],
+  ['ink', 'lotusSoft'],
+  ['ink', 'successSoft'],
+];
 
 describe('design tokens', () => {
   it('theme.css is in sync with tokens (run `pnpm --filter @sitchill/ui gen:css`)', () => {
@@ -10,16 +47,29 @@ describe('design tokens', () => {
     expect(file).toBe(renderThemeCss());
   });
 
-  // WCAG 2.1 AA: 4.5:1 for normal text.
-  it.each([
-    ['body text on cream', colors.coffee[900], colors.cream[50]],
-    ['muted text on cream', colors.coffee[600], colors.cream[50]],
-    ['white on lacquer', '#FFFFFF', colors.lacquer[600]],
-    ['white on stool blue', '#FFFFFF', colors.stoolBlue[600]],
-    ['white on bamboo', '#FFFFFF', colors.bamboo[600]],
-    ['white on coffee', '#FFFFFF', colors.coffee[800]],
-    ['cream on coffee', colors.cream[100], colors.coffee[900]],
-  ])('%s meets AA contrast', (_label, fg, bg) => {
-    expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  for (const [name, theme] of Object.entries(themes)) {
+    it.each(TEXT_PAIRS)(`${name}: %s on %s meets AA contrast`, (fg, bg) => {
+      expect(contrastRatio(theme[fg], theme[bg])).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it(`${name}: focus ring is visible on the page (3:1)`, () => {
+      expect(contrastRatio(theme.focus, theme.canvas)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(theme.focus, theme.surface)).toBeGreaterThanOrEqual(3);
+    });
+  }
+
+  it('both themes define the same colours', () => {
+    expect(Object.keys(themes.night).sort()).toEqual(Object.keys(themes.light).sort());
+  });
+
+  it('type scale meets the size rules', () => {
+    expect(fontSizes.base).toBeGreaterThanOrEqual(17);
+    expect(fontSizes.cardName).toBeGreaterThanOrEqual(20);
+    expect(fontSizes.cardName).toBeLessThanOrEqual(22);
+    expect(fontSizes.itemTitle).toBeGreaterThanOrEqual(28);
+    expect(fontSizes.itemTitle).toBeLessThanOrEqual(32);
+    expect(fontSizes.price).toBeGreaterThanOrEqual(18);
+    expect(fontSizes.subtitle).toBeGreaterThanOrEqual(15);
+    expect(fontSizes.pickup).toBeGreaterThanOrEqual(72);
   });
 });

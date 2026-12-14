@@ -1,3 +1,4 @@
+import { ALLERGENS, BADGES, CAFFEINE_LEVELS, OPTION_CODES, type CaffeineLevel } from '@sitchill/core';
 import type {
   DayHours,
   ItemOption,
@@ -23,7 +24,7 @@ export interface ChoiceRow {
   sort_order: number;
 }
 
-export interface OptionRow {
+export interface OptionGroupRow {
   id: string;
   code: string;
   name_en: string;
@@ -34,7 +35,14 @@ export interface OptionRow {
   min_select: number;
   max_select: number;
   sort_order: number;
-  option_choices: ChoiceRow[];
+  option_group_choices: ChoiceRow[];
+}
+
+/** A row of menu_item_option_groups with its group embedded. */
+export interface ItemOptionLinkRow {
+  sort_order: number;
+  default_choice_id: string | null;
+  option_groups: OptionGroupRow | null;
 }
 
 export interface ItemRow {
@@ -47,13 +55,17 @@ export interface ItemRow {
   description_en: string;
   description_fr: string;
   description_vi: string;
-  base_price_cents: number;
+  price_regular_cents: number;
+  price_large_cents: number | null;
+  badges: string[];
+  allergens: string[];
+  caffeine: string;
   image_url: string | null;
   tax_category_code: string;
   is_visible: boolean;
   is_sold_out: boolean;
   sort_order: number;
-  item_options: OptionRow[];
+  menu_item_option_groups: ItemOptionLinkRow[];
 }
 
 export interface CategoryRow {
@@ -80,7 +92,14 @@ export function mapChoice(row: ChoiceRow): OptionChoice {
   };
 }
 
-export function mapOption(row: OptionRow): ItemOption {
+/** An option group as offered on one item (its own default, size prices). */
+export function mapOptionGroup(
+  row: OptionGroupRow,
+  link: { sortOrder: number; defaultChoiceId: string | null } | null,
+  item?: { priceRegularCents: number; priceLargeCents: number | null },
+): ItemOption {
+  const choices = [...(row.option_group_choices ?? [])].sort(bySort).map(mapChoice);
+  const hasOverride = link?.defaultChoiceId != null && choices.some((c) => c.id === link.defaultChoiceId);
   return {
     id: row.id,
     code: row.code,
@@ -89,12 +108,32 @@ export function mapOption(row: OptionRow): ItemOption {
     isRequired: row.is_required,
     minSelect: row.min_select,
     maxSelect: row.max_select,
-    sortOrder: row.sort_order,
-    choices: [...(row.option_choices ?? [])].sort(bySort).map(mapChoice),
+    sortOrder: link?.sortOrder ?? row.sort_order,
+    choices: choices.map((c) => ({
+      ...c,
+      isDefault: hasOverride ? c.id === link?.defaultChoiceId : c.isDefault,
+      // Size prices come from the item: Large costs the difference.
+      priceDeltaCents:
+        row.code === OPTION_CODES.size && item
+          ? c.code === 'large'
+            ? (item.priceLargeCents ?? item.priceRegularCents) - item.priceRegularCents
+            : 0
+          : c.priceDeltaCents,
+    })),
   };
 }
 
+const asList = <T extends string>(values: string[], allowed: readonly T[]): T[] =>
+  values.filter((v): v is T => (allowed as readonly string[]).includes(v));
+
 export function mapItem(row: ItemRow): MenuItem {
+  const prices = { priceRegularCents: row.price_regular_cents, priceLargeCents: row.price_large_cents };
+  const options = [...(row.menu_item_option_groups ?? [])]
+    .filter((l): l is ItemOptionLinkRow & { option_groups: OptionGroupRow } => l.option_groups !== null)
+    // The size group only applies to items with a large price.
+    .filter((l) => l.option_groups.code !== OPTION_CODES.size || row.price_large_cents !== null)
+    .map((l) => mapOptionGroup(l.option_groups, { sortOrder: l.sort_order, defaultChoiceId: l.default_choice_id }, prices))
+    .sort((a, b) => a.sortOrder - b.sortOrder);
   return {
     id: row.id,
     slug: row.slug,
@@ -103,13 +142,16 @@ export function mapItem(row: ItemRow): MenuItem {
     nameEn: row.name_en,
     nameFr: row.name_fr,
     description: { en: row.description_en, fr: row.description_fr, vi: row.description_vi },
-    basePriceCents: row.base_price_cents,
+    ...prices,
+    badges: asList(row.badges ?? [], BADGES),
+    allergens: asList(row.allergens ?? [], ALLERGENS),
+    caffeine: (CAFFEINE_LEVELS as readonly string[]).includes(row.caffeine) ? (row.caffeine as CaffeineLevel) : 'none',
     imageUrl: row.image_url,
     taxCategoryCode: row.tax_category_code,
     isVisible: row.is_visible,
     isSoldOut: row.is_sold_out,
     sortOrder: row.sort_order,
-    options: [...(row.item_options ?? [])].sort(bySort).map(mapOption),
+    options,
   };
 }
 

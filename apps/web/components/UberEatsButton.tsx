@@ -22,7 +22,7 @@ export function UberEatsButton({ url, t, className = '' }: { url: string; t: Tra
         aria-disabled="true"
         data-testid="uber-eats-button"
         data-state="coming-soon"
-        className={`btn border-2 border-dashed border-coffee-500 bg-transparent text-coffee-700 ${className}`}
+        className={`btn border-2 border-dashed border-line-strong bg-transparent text-muted ${className}`}
       >
         {icon}
         {t('uber.comingSoon')}
@@ -36,7 +36,7 @@ export function UberEatsButton({ url, t, className = '' }: { url: string; t: Tra
       rel="noopener noreferrer"
       data-testid="uber-eats-button"
       data-state="active"
-      className={`btn bg-bamboo-700 text-white hover:bg-coffee-900 ${className}`}
+      className={`btn bg-success text-on-success hover:brightness-110 ${className}`}
     >
       {icon}
       {t('uber.order')}

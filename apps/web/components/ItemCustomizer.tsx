@@ -4,6 +4,7 @@ import {
   buildCartLine,
   defaultSelections,
   formatCAD,
+  inactiveOptionIds,
   localized,
   MAX_LINE_QUANTITY,
   priceLine,
@@ -19,6 +20,11 @@ import { QuantityStepper } from './QuantityStepper';
 
 const NONE = '__none__';
 
+/**
+ * Customize an item: only the option groups linked to it, as big tappable chips
+ * (native radios/checkboxes underneath for keyboard and screen readers).
+ * Ice is hidden while the drink is Hot.
+ */
 export function ItemCustomizer({ item }: { item: MenuItem }) {
   const { t, locale } = useI18n();
   const cart = useCart();
@@ -27,11 +33,13 @@ export function ItemCustomizer({ item }: { item: MenuItem }) {
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState('');
   const [added, setAdded] = useState(false);
+  const [pop, setPop] = useState(false);
 
   const priced = useMemo(
     () => priceLine(item, { itemId: item.id, quantity, selections }),
     [item, quantity, selections],
   );
+  const inactive = useMemo(() => inactiveOptionIds(item, selections), [item, selections]);
   const unavailable = !item.isVisible || item.isSoldOut;
 
   const chosen = (optionId: string) => selections.find((s) => s.optionId === optionId)?.choiceIds ?? [];
@@ -45,51 +53,55 @@ export function ItemCustomizer({ item }: { item: MenuItem }) {
     if (!line) return;
     cart.add(line);
     setAdded(true);
+    setPop(true);
+    navigator.vibrate?.(15);
   };
 
   const delta = (cents: number) =>
-    cents === 0 ? '' : ` (${cents > 0 ? '+' : '−'}${formatCAD(Math.abs(cents), locale)})`;
+    cents === 0 ? null : (
+      <span className="chip-delta">
+        {cents > 0 ? '+' : '−'}
+        {formatCAD(Math.abs(cents), locale)}
+      </span>
+    );
 
   const renderOption = (option: ItemOption) => {
+    if (inactive.has(option.id)) return null;
     const ids = chosen(option.id);
     const legend = (
-      <legend className="mb-2 flex w-full items-center justify-between text-lg font-bold">
-        <span>{localized(option.name, locale)}</span>
-        <span className="text-sm font-normal text-coffee-600">
+      <legend className="mb-3 flex w-full flex-wrap items-baseline justify-between gap-x-3 text-xl font-extrabold">
+        <span className="font-display">{localized(option.name, locale)}</span>
+        <span className="font-sans text-sm font-semibold text-muted">
           {option.isRequired
             ? t('item.required')
-            : option.selectionType === 'multiple'
+            : option.selectionType === 'multiple' && option.maxSelect > 1
               ? t('item.chooseUpTo', { max: option.maxSelect })
               : t('common.optional')}
         </span>
       </legend>
     );
-    const choiceClass =
-      'flex min-h-[44px] cursor-pointer items-center gap-3 rounded-md border-2 border-cream-300 bg-white px-3 py-2 has-[:checked]:border-coffee-800 has-[:checked]:bg-cream-100 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50';
 
     if (option.selectionType === 'multiple') {
       const atMax = ids.length >= option.maxSelect;
       return (
-        <fieldset key={option.id} className="space-y-2">
+        <fieldset key={option.id} data-testid={`option-${option.code}`}>
           {legend}
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="flex flex-wrap gap-2">
             {option.choices.map((c) => {
               const checked = ids.includes(c.id);
               return (
-                <label key={c.id} className={choiceClass}>
+                <label key={c.id} className="chip">
                   <input
                     type="checkbox"
-                    className="h-5 w-5 accent-lacquer-600"
                     checked={checked}
                     disabled={!c.isAvailable || (!checked && atMax)}
                     onChange={(e) =>
                       setChosen(option.id, e.target.checked ? [...ids, c.id] : ids.filter((x) => x !== c.id))
                     }
                   />
-                  <span>
-                    {localized(c.name, locale)}
-                    <span className="text-coffee-600">{delta(c.priceDeltaCents)}</span>
-                  </span>
+                  {checked && <span aria-hidden="true">✓</span>}
+                  <span>{localized(c.name, locale)}</span>
+                  {delta(c.priceDeltaCents)}
                 </label>
               );
             })}
@@ -101,35 +113,26 @@ export function ItemCustomizer({ item }: { item: MenuItem }) {
     const name = `opt-${option.id}`;
     const value = ids[0] ?? NONE;
     return (
-      <fieldset key={option.id} className="space-y-2">
+      <fieldset key={option.id} data-testid={`option-${option.code}`}>
         {legend}
-        <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
+        <div className="flex flex-wrap gap-2" role="radiogroup">
           {!option.isRequired && (
-            <label className={choiceClass}>
-              <input
-                type="radio"
-                name={name}
-                className="h-5 w-5 accent-lacquer-600"
-                checked={value === NONE}
-                onChange={() => setChosen(option.id, [])}
-              />
+            <label className="chip">
+              <input type="radio" name={name} checked={value === NONE} onChange={() => setChosen(option.id, [])} />
               <span>{t('item.none')}</span>
             </label>
           )}
           {option.choices.map((c) => (
-            <label key={c.id} className={choiceClass}>
+            <label key={c.id} className="chip">
               <input
                 type="radio"
                 name={name}
-                className="h-5 w-5 accent-lacquer-600"
                 checked={value === c.id}
                 disabled={!c.isAvailable}
                 onChange={() => setChosen(option.id, [c.id])}
               />
-              <span>
-                {localized(c.name, locale)}
-                <span className="text-coffee-600">{delta(c.priceDeltaCents)}</span>
-              </span>
+              <span>{localized(c.name, locale)}</span>
+              {delta(c.priceDeltaCents)}
             </label>
           ))}
         </div>
@@ -139,7 +142,7 @@ export function ItemCustomizer({ item }: { item: MenuItem }) {
 
   return (
     <form
-      className="card space-y-6 p-5"
+      className="card space-y-7 p-5 sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         add();
@@ -149,7 +152,7 @@ export function ItemCustomizer({ item }: { item: MenuItem }) {
 
       <div className="space-y-1">
         <label htmlFor={noteId} className="label">
-          {t('item.note')} <span className="font-normal text-coffee-600">({t('common.optional')})</span>
+          {t('item.note')} <span className="font-normal text-muted">({t('common.optional')})</span>
         </label>
         <input
           id={noteId}
@@ -161,11 +164,12 @@ export function ItemCustomizer({ item }: { item: MenuItem }) {
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-cream-200 pt-4">
+      <div className="sticky bottom-3 z-10 -mx-2 flex flex-wrap items-center justify-between gap-4 rounded-full border-2 border-line bg-surface/95 p-2 backdrop-blur sm:static sm:mx-0 sm:rounded-none sm:border-0 sm:border-t-2 sm:bg-transparent sm:p-0 sm:pt-4">
         <QuantityStepper value={quantity} min={1} max={MAX_LINE_QUANTITY} onChange={setQuantity} label={t('item.quantity')} />
         <button
           type="submit"
-          className="btn btn-primary flex-1 text-lg sm:flex-none"
+          className={`btn btn-primary flex-1 text-lg sm:flex-none ${pop ? 'bounce-pop' : ''}`}
+          onAnimationEnd={() => setPop(false)}
           disabled={unavailable || !priced.line}
           data-testid="add-to-cart"
         >
@@ -177,8 +181,8 @@ export function ItemCustomizer({ item }: { item: MenuItem }) {
 
       <div aria-live="polite" role="status" className="min-h-[1.5rem]">
         {added && (
-          <p className="flex flex-wrap items-center gap-3 rounded-md bg-bamboo-100 px-3 py-2 font-semibold text-bamboo-700">
-            ✓ {t('item.added')}
+          <p className="flex flex-wrap items-center gap-3 rounded-2xl bg-success-soft px-4 py-3 font-bold text-success-ink">
+            <span aria-hidden="true">🎉</span> {t('item.added')}
             <Link href="/cart" className="underline">
               {t('cart.checkout')} →
             </Link>

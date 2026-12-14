@@ -3,7 +3,7 @@ import { colors } from '@sitchill/ui';
 /** Hội An silk lantern. Glows when `lit` (order Ready). Decorative. */
 export function Lantern({
   lit = false,
-  color = colors.lacquer[500],
+  color = colors.stoolRed[500],
   size = 48,
 }: {
   lit?: boolean;

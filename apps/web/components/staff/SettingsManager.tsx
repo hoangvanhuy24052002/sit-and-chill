@@ -49,7 +49,7 @@ export function SettingsManager() {
   if (!settings || !hours || !tax) return <PhinLoader label={t('a11y.loading')} />;
 
   const mark = (k: string, err: string | null) => setStatus((s) => ({ ...s, [k]: err ?? t('common.saved') }));
-  const ownerHint = !isOwner ? <p className="text-sm text-coffee-600">{t('staff.ownerOnly')}</p> : null;
+  const ownerHint = !isOwner ? <p className="text-sm text-muted">{t('staff.ownerOnly')}</p> : null;
 
   return (
     <div className="space-y-8">
@@ -65,7 +65,7 @@ export function SettingsManager() {
         <label className="flex min-h-[44px] items-center gap-3 text-lg font-bold">
           <input
             type="checkbox"
-            className="h-6 w-6 accent-lacquer-600"
+            className="h-6 w-6 accent-primary"
             checked={settings.onlineOrderingPaused}
             onChange={(e) => setSettings({ ...settings, onlineOrderingPaused: e.target.checked })}
           />
@@ -93,7 +93,7 @@ export function SettingsManager() {
             onChange={(e) => setSettings({ ...settings, uberEatsUrl: e.target.value })}
             data-testid="uber-eats-url"
           />
-          <p id={`${ids.uber}-help`} className="mt-1 text-sm text-coffee-600">
+          <p id={`${ids.uber}-help`} className="mt-1 text-sm text-muted">
             {t('staff.uberEatsHelp')}
           </p>
         </div>
@@ -212,7 +212,7 @@ export function SettingsManager() {
             </label>
           ))}
         </fieldset>
-        <p className="text-sm text-coffee-600">{t('staff.taxRateHelp')}</p>
+        <p className="text-sm text-muted">{t('staff.taxRateHelp')}</p>
         {ownerHint}
         <button type="submit" className="btn btn-primary" disabled={!isOwner}>
           {t('common.save')}

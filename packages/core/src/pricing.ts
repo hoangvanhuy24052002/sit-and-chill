@@ -66,6 +66,30 @@ export type PriceResult =
   | { ok: true; lines: PricedLine[]; totals: OrderTotals }
   | { ok: false; errors: LineError[] };
 
+/** Option codes with special meaning for the menu. */
+export const OPTION_CODES = { size: 'size', temperature: 'temperature', ice: 'ice', toppings: 'toppings' } as const;
+
+/**
+ * Options that do not apply to the current selection. Ice only applies to iced
+ * drinks, so it is skipped when Temperature is Hot (hidden in the UI, ignored here).
+ */
+export function inactiveOptionIds(item: MenuItem, selections: SelectionInput[]): Set<string> {
+  const inactive = new Set<string>();
+  const temperature = item.options.find((o) => o.code === OPTION_CODES.temperature);
+  const ice = item.options.find((o) => o.code === OPTION_CODES.ice);
+  if (!temperature || !ice) return inactive;
+  const chosen = selections.find((s) => s.optionId === temperature.id)?.choiceIds;
+  const ids = chosen ?? temperature.choices.filter((c) => c.isDefault).map((c) => c.id);
+  const hot = temperature.choices.some((c) => c.code === 'hot' && ids.includes(c.id));
+  if (hot) inactive.add(ice.id);
+  return inactive;
+}
+
+/** Whether an option should be shown/charged for the current selection. */
+export function isOptionActive(item: MenuItem, selections: SelectionInput[], option: ItemOption): boolean {
+  return !inactiveOptionIds(item, selections).has(option.id);
+}
+
 /**
  * Resolves the selected choices for one option, applying defaults when the
  * customer did not touch the option, and validates min/max constraints.
@@ -138,14 +162,16 @@ export function priceLine(
     byOption.set(sel.optionId, [...(byOption.get(sel.optionId) ?? []), ...sel.choiceIds]);
   }
 
+  const inactive = inactiveOptionIds(item, input.selections);
   const selections = [...item.options]
+    .filter((option) => !inactive.has(option.id))
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .flatMap((option) => resolveOption(option, byOption.get(option.id), push));
 
   if (errors.length > 0) return { errors };
 
   const unitPriceCents =
-    item.basePriceCents + selections.reduce((sum, s) => sum + s.priceDeltaCents, 0);
+    item.priceRegularCents + selections.reduce((sum, s) => sum + s.priceDeltaCents, 0);
   return {
     errors,
     line: {
@@ -195,8 +221,8 @@ export function priceCart(
   return { ok: true, lines, totals: computeTotals(lines, taxConfig) };
 }
 
-/** Sum of base price and the default choices — the "from" price on menu cards. */
+/** Regular price plus the default choices: the "from" price on menu cards. */
 export function startingPrice(item: MenuItem): number {
   const result = priceLine(item, { itemId: item.id, quantity: 1, selections: [] });
-  return result.line?.unitPriceCents ?? item.basePriceCents;
+  return result.line?.unitPriceCents ?? item.priceRegularCents;
 }

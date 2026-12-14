@@ -1,20 +1,33 @@
-import { subscribeToOrderStatus } from '@sitchill/api-client';
+import { fetchItemsByIds, subscribeToOrderStatus } from '@sitchill/api-client';
 import { CUSTOMER_STEPS, formatCAD, formatDateTime, itemDisplayName, STORE_TIME_ZONE, stepIndex, type OrderView } from '@sitchill/core';
+import * as Sharing from 'expo-sharing';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { ScrollView, Share, Text, View } from 'react-native';
+import { captureRef } from 'react-native-view-shot';
 import { Button } from '@/components/Button';
+import { Confetti } from '@/components/Confetti';
+import { ItemName } from '@/components/ItemName';
+import { Mascot } from '@/components/Mascot';
+import { MenuImage } from '@/components/MenuImage';
 import { PhinLoader } from '@/components/PhinLoader';
 import { Totals } from '@/components/Totals';
 import { api } from '@/lib/api';
+import { env } from '@/lib/env';
+import { haptic } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
-import { colors, fontSizes, font, s } from '@/lib/theme';
+import { font, fontSizes, radii, useTheme } from '@/lib/theme';
 
 export default function OrderScreen() {
   const { id, t: token } = useLocalSearchParams<{ id: string; t: string }>();
   const { t, locale } = useI18n();
+  const { c, s, mode } = useTheme();
   const [order, setOrder] = useState<OrderView | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [shareMsg, setShareMsg] = useState<string | null>(null);
+  const shareCard = useRef<ComponentRef<typeof View>>(null);
+  const wasReady = useRef(false);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -40,55 +53,145 @@ export default function OrderScreen() {
     };
   }, [id, token]);
 
+  const ready = order?.status === 'ready';
+  const firstItemId = order?.items.find((i) => i.menuItemId)?.menuItemId ?? null;
+
+  // Picture of the first drink for the share card.
+  useEffect(() => {
+    if (!firstItemId) return;
+    fetchItemsByIds(supabase, [firstItemId], env.storeId).then((items) => setImageUrl(items[0]?.imageUrl ?? null), () => undefined);
+  }, [firstItemId]);
+
+  // A happy buzz once when the order turns Ready.
+  useEffect(() => {
+    if (ready && !wasReady.current) haptic.success();
+    wasReady.current = ready;
+  }, [ready]);
+
   if (!order || order.status === 'pending_payment') return <PhinLoader label={t('order.confirmingPayment')} />;
-  const ready = order.status === 'ready';
   const current = stepIndex(order.status);
+  const first = order.items[0];
+  const firstName = first ? itemDisplayName(first, locale) : null;
+
+  const share = async () => {
+    const text = t('order.shareText', { name: firstName?.primary ?? 'SIT&Chill' });
+    try {
+      if (shareCard.current && (await Sharing.isAvailableAsync())) {
+        const uri = await captureRef(shareCard, { format: 'png', quality: 1 });
+        await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: text, UTI: 'public.png' });
+      } else {
+        await Share.share({ message: text });
+      }
+    } catch {
+      setShareMsg(t('errors.generic'));
+    }
+  };
 
   return (
-    <ScrollView style={s.screen} contentContainerStyle={s.content}>
-      <View
-        style={[s.card, { alignItems: 'center', backgroundColor: ready ? colors.lantern[100] : colors.white, borderWidth: ready ? 3 : 0, borderColor: colors.lantern[500], shadowColor: ready ? colors.lantern[500] : colors.coffee[900], shadowOpacity: ready ? 0.8 : 0.08, shadowRadius: ready ? 24 : 12 }]}
-        accessible
-        accessibilityLabel={`${t('order.pickupNumber')}: ${order.pickupNumber ?? ''}`}
-      >
-        <Text style={[s.body, { color: colors.bamboo[700], fontFamily: font.semibold }]}>{t('order.title')}</Text>
-        <Text style={s.muted}>{t('order.pickupNumber')}</Text>
-        <Text style={{ fontFamily: font.display, fontSize: fontSizes.pickup * 0.8, color: colors.coffee[900], lineHeight: fontSizes.pickup }}>{order.pickupNumber}</Text>
-        <Text style={s.body}>{t('order.showAtCounter')}</Text>
-        <Text style={[s.body, s.bold]}>
-          {order.pickupType === 'asap' || !order.pickupAt ? t('order.asapPickup') : t('order.pickupAt', { time: formatDateTime(order.pickupAt, locale, STORE_TIME_ZONE) })}
-        </Text>
-      </View>
-      <View style={s.card} accessibilityLiveRegion="assertive">
-        {ready && <Text style={[s.body, s.bold, { backgroundColor: colors.lantern[300], padding: 12, borderRadius: 12, textAlign: 'center' }]}>🏮 {t('order.readyBanner')}</Text>}
-        {order.status === 'cancelled' ? (
-          <Text style={s.error}>{t('order.cancelledBanner')}</Text>
-        ) : (
-          CUSTOMER_STEPS.map((step, i) => (
-            <View key={step} style={s.row} accessibilityState={{ selected: i === current }}>
-              <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: i < current ? colors.bamboo[600] : i === current ? (step === 'ready' ? colors.lantern[500] : colors.lacquer[600]) : colors.cream[200] }}>
-                <Text style={{ color: i <= current ? colors.white : colors.coffee[600], fontFamily: font.bold }}>{i < current ? '✓' : i + 1}</Text>
+    <View style={s.screen}>
+      <ScrollView contentContainerStyle={s.content}>
+        <View
+          ref={shareCard}
+          collapsable={false}
+          style={[
+            s.card,
+            {
+              alignItems: 'center',
+              backgroundColor: ready ? c.mangoSoft : c.surface,
+              borderWidth: ready ? 3 : s.card.borderWidth,
+              borderColor: ready ? c.glow : c.line,
+              shadowColor: ready ? c.glow : s.card.shadowColor,
+              shadowOpacity: ready ? 0.9 : s.card.shadowOpacity,
+              shadowRadius: ready ? 28 : 14,
+              elevation: ready ? 12 : s.card.elevation,
+            },
+          ]}
+          accessible
+          accessibilityLabel={`${t('order.pickupNumber')}: ${order.pickupNumber ?? ''}`}
+        >
+          <Mascot mood={ready ? 'wink' : 'happy'} size={90} />
+          <Text testID="order-headline" accessibilityRole="header" style={[s.h2, { textAlign: 'center', color: ready ? c.ink : c.successInk }]}>
+            {ready ? t('order.readyFun') : t('order.brewing')}
+          </Text>
+          <Text style={s.muted}>{t('order.pickupNumber')}</Text>
+          <Text
+            testID="pickup-number"
+            maxFontSizeMultiplier={1.3}
+            style={{
+              fontFamily: font.display,
+              fontSize: fontSizes.pickup,
+              lineHeight: fontSizes.pickup * 1.1,
+              color: mode === 'night' ? c.mango : c.ink,
+              textShadowColor: mode === 'night' ? c.mango : 'transparent',
+              textShadowRadius: mode === 'night' ? 18 : 0,
+            }}
+          >
+            {order.pickupNumber}
+          </Text>
+          <Text style={[s.body, { textAlign: 'center' }]}>{t('order.showAtCounter')}</Text>
+          <Text style={[s.body, s.bold, { textAlign: 'center' }]}>
+            {order.pickupType === 'asap' || !order.pickupAt ? t('order.asapPickup') : t('order.pickupAt', { time: formatDateTime(order.pickupAt, locale, STORE_TIME_ZONE) })}
+          </Text>
+          {ready && firstName && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8, backgroundColor: c.surface, borderRadius: radii.lg, padding: 10 }}>
+              <MenuImage url={imageUrl} size={64} />
+              <View style={{ flexShrink: 1 }}>
+                <ItemName name={firstName} />
+                <Text style={[s.muted, s.bold]}>SIT&Chill</Text>
               </View>
-              <Text style={[s.body, i === current && s.bold]}>{t(`order.status.${step}`)}</Text>
             </View>
-          ))
-        )}
-      </View>
-      <View style={s.card}>
-        <Text style={s.h2} accessibilityRole="header">{t('order.receipt')}</Text>
-        {order.items.map((i, idx) => (
-          <View key={idx} style={s.between}>
-            <Text style={[s.body, { flex: 1 }]}>{i.quantity} × {itemDisplayName(i, locale).primary}</Text>
-            <Text style={s.body}>{formatCAD(i.lineTotalCents, locale)}</Text>
-          </View>
-        ))}
-        <Totals
-          subtotalCents={order.subtotalCents}
-          taxes={[{ code: 'GST', rateBps: order.gstRateBps, amountCents: order.gstCents }, { code: 'PST', rateBps: order.pstRateBps, amountCents: order.pstCents }]}
-          totalCents={order.totalCents}
-        />
-      </View>
-      <Button label={t('order.orderMore')} variant="secondary" onPress={() => router.replace('/menu')} />
-    </ScrollView>
+          )}
+        </View>
+        {ready && <Button label={`${t('order.share')} ↗`} variant="blue" onPress={() => void share()} />}
+        {shareMsg && <Text style={s.error}>{shareMsg}</Text>}
+        <View style={s.card} accessibilityLiveRegion="assertive">
+          {order.status === 'cancelled' ? (
+            <Text style={s.error}>{t('order.cancelledBanner')}</Text>
+          ) : (
+            CUSTOMER_STEPS.map((step, i) => (
+              <View key={step} style={s.row} accessibilityState={{ selected: i === current }}>
+                <View
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 16,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: i < current ? c.success : i === current ? (step === 'ready' ? c.mango : c.primary) : c.surfaceAlt,
+                  }}
+                >
+                  <Text style={{ color: i < current ? c.onSuccess : i === current ? (step === 'ready' ? c.onMango : c.onPrimary) : c.muted, fontFamily: font.bold, fontSize: fontSizes.base }}>
+                    {i < current ? '✓' : i + 1}
+                  </Text>
+                </View>
+                <Text style={[s.body, i === current && s.bold]}>{t(`order.status.${step}`)}</Text>
+              </View>
+            ))
+          )}
+        </View>
+        <View style={s.card}>
+          <Text style={s.h2} accessibilityRole="header">{t('order.receipt')}</Text>
+          {order.items.map((i, idx) => (
+            <View key={idx} style={[s.between, { alignItems: 'flex-start' }]}>
+              <View style={{ flexDirection: 'row', gap: 6, flex: 1 }}>
+                <Text style={[s.body, s.bold]}>{i.quantity} ×</Text>
+                <ItemName name={itemDisplayName(i, locale)} />
+              </View>
+              <Text style={s.price}>{formatCAD(i.lineTotalCents, locale)}</Text>
+            </View>
+          ))}
+          <Totals
+            subtotalCents={order.subtotalCents}
+            taxes={[
+              { code: 'GST', rateBps: order.gstRateBps, amountCents: order.gstCents },
+              { code: 'PST', rateBps: order.pstRateBps, amountCents: order.pstCents },
+            ]}
+            totalCents={order.totalCents}
+          />
+        </View>
+        <Button label={t('order.orderMore')} variant="secondary" onPress={() => router.replace('/menu')} />
+      </ScrollView>
+      {ready && <Confetti />}
+    </View>
   );
 }

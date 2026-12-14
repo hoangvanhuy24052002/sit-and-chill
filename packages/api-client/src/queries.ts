@@ -1,13 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { MenuCategory, MenuItem, StoreInfo, StoreSettings, TaxConfig } from '@sitchill/core';
+import type { ItemOption, MenuCategory, MenuItem, StoreInfo, StoreSettings, TaxConfig } from '@sitchill/core';
 import {
   mapCategory,
   mapItem,
+  mapOptionGroup,
   mapSettings,
   mapStore,
   mapTaxConfig,
   type CategoryRow,
   type ItemRow,
+  type OptionGroupRow,
   type SettingsRow,
   type StoreRow,
   type TaxCategoryRow,
@@ -23,8 +25,8 @@ export type AnySupabaseClient = SupabaseClient<any, any, any>;
 
 const CHOICE_FIELDS =
   'id, code, name_en, name_fr, name_vi, price_delta_cents, is_default, is_available, sort_order';
-const OPTION_FIELDS = `id, code, name_en, name_fr, name_vi, selection_type, is_required, min_select, max_select, sort_order, option_choices (${CHOICE_FIELDS})`;
-export const ITEM_FIELDS = `id, slug, category_id, name_vi, name_en, name_fr, description_en, description_fr, description_vi, base_price_cents, image_url, tax_category_code, is_visible, is_sold_out, sort_order, item_options (${OPTION_FIELDS})`;
+export const OPTION_GROUP_FIELDS = `id, code, name_en, name_fr, name_vi, selection_type, is_required, min_select, max_select, sort_order, option_group_choices (${CHOICE_FIELDS})`;
+export const ITEM_FIELDS = `id, slug, category_id, name_vi, name_en, name_fr, description_en, description_fr, description_vi, price_regular_cents, price_large_cents, badges, allergens, caffeine, image_url, tax_category_code, is_visible, is_sold_out, sort_order, menu_item_option_groups (sort_order, default_choice_id, option_groups (${OPTION_GROUP_FIELDS}))`;
 
 export class QueryError extends Error {
   constructor(
@@ -87,6 +89,19 @@ export async function fetchItemBySlug(
     .maybeSingle();
   if (result.error) throw new QueryError('Failed to load item', result.error);
   return result.data ? mapItem(result.data as unknown as ItemRow) : null;
+}
+
+/** All option groups of the store with their choices (staff menu editor). */
+export async function fetchOptionGroups(
+  client: AnySupabaseClient,
+  storeId = DEFAULT_STORE_ID,
+): Promise<ItemOption[]> {
+  const result = await client
+    .from('option_groups')
+    .select(OPTION_GROUP_FIELDS)
+    .eq('store_id', storeId)
+    .order('sort_order');
+  return (check(result, 'option groups') as unknown as OptionGroupRow[]).map((g) => mapOptionGroup(g, null));
 }
 
 export async function fetchTaxConfig(client: AnySupabaseClient): Promise<TaxConfig> {

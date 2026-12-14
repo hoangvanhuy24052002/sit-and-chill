@@ -37,6 +37,20 @@ export interface TaxConfig {
 
 export type SelectionType = 'single' | 'multiple';
 
+/** Sticker badges shown on menu cards. */
+export const BADGES = ['best_seller', 'must_try', 'vegan'] as const;
+export type Badge = (typeof BADGES)[number];
+
+export const ALLERGENS = ['dairy', 'egg', 'gluten', 'soy', 'nuts'] as const;
+export type Allergen = (typeof ALLERGENS)[number];
+
+export const CAFFEINE_LEVELS = ['none', 'low', 'medium', 'high'] as const;
+export type CaffeineLevel = (typeof CAFFEINE_LEVELS)[number];
+
+/** BC tax categories: GST 5% on everything, PST 7% only on GST_PST items (sodas). */
+export const TAX_CATEGORY_CODES = ['GST_ONLY', 'GST_PST'] as const;
+export type TaxCategoryCode = (typeof TAX_CATEGORY_CODES)[number];
+
 export interface OptionChoice {
   id: string;
   code: string;
@@ -63,12 +77,17 @@ export interface MenuItem {
   id: string;
   slug: string;
   categoryId: string;
-  /** Vietnamese name — always shown first. */
   nameVi: string;
   nameEn: string;
   nameFr: string;
   description: LocalizedText;
-  basePriceCents: number;
+  /** Regular (16oz) or single-size price. */
+  priceRegularCents: number;
+  /** Large (22oz) price; null for single-size items. Exposed as the "size" option. */
+  priceLargeCents: number | null;
+  badges: Badge[];
+  allergens: Allergen[];
+  caffeine: CaffeineLevel;
   imageUrl: string | null;
   taxCategoryCode: string;
   isVisible: boolean;

@@ -1,51 +1,91 @@
-import { formatCAD, itemDisplayName, localized, startingPrice } from '@sitchill/core';
-import { router } from 'expo-router';
-import { Pressable, RefreshControl, SectionList, Text, View } from 'react-native';
-import { MenuImage } from '@/components/MenuImage';
+import { categoryDisplayName, filterItems } from '@sitchill/core';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import { RefreshControl, ScrollView, SectionList, Text, View } from 'react-native';
+import { CART_BAR_SPACE, CartBar } from '@/components/CartBar';
+import { Chip } from '@/components/Chip';
+import { Mascot } from '@/components/Mascot';
+import { MenuCard } from '@/components/MenuCard';
 import { PhinLoader } from '@/components/PhinLoader';
 import { UberEatsButton } from '@/components/UberEatsButton';
 import { useI18n } from '@/lib/i18n';
-import { colors, s } from '@/lib/theme';
+import { useTheme } from '@/lib/theme';
 import { useStoreData } from '@/lib/useStoreData';
+
+const ALL = 'all';
 
 export default function Menu() {
   const { t, locale } = useI18n();
+  const { c, s } = useTheme();
+  const params = useLocalSearchParams<{ category?: string }>();
   const { menu, settings, error, refreshing, reload } = useStoreData();
+  const [tab, setTab] = useState<string>(params.category ?? ALL);
+  const [vegan, setVegan] = useState(false);
+  const [noCaffeine, setNoCaffeine] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Home's category chips open the menu on that tab.
+  useEffect(() => {
+    if (params.category) setTab(params.category);
+  }, [params.category]);
+
+  const sections = useMemo(
+    () =>
+      (menu ?? [])
+        .filter((cat) => tab === ALL || cat.slug === tab)
+        .map((cat) => ({ key: cat.id, name: categoryDisplayName(cat.name, locale), data: filterItems(cat.items, { vegan, noCaffeine }) }))
+        .filter((sec) => sec.data.length > 0),
+    [menu, tab, vegan, noCaffeine, locale],
+  );
+
   if (!menu) return error ? <Text style={[s.error, { margin: 16 }]}>{t('errors.network')}</Text> : <PhinLoader label={t('a11y.loading')} />;
 
-  return (
-    <SectionList
-      style={s.screen}
-      contentContainerStyle={s.content}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} />}
-      sections={menu.filter((c) => c.items.length).map((c) => ({ key: c.id, title: localized(c.name, locale), vi: c.name.vi, data: c.items }))}
-      ListHeaderComponent={settings ? <UberEatsButton url={settings.uberEatsUrl} /> : undefined}
-      renderSectionHeader={({ section }) => (
-        <Text style={[s.h2, { backgroundColor: colors.cream[50], paddingTop: 8 }]} accessibilityRole="header">
-          {section.title}
-          {locale !== 'vi' ? <Text style={[s.muted, { fontSize: 16 }]}>  {section.vi}</Text> : null}
+  const header = (
+    <View style={{ gap: 10, paddingBottom: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
+        <Chip role="tab" label={t('menu.all')} selected={tab === ALL} onPress={() => setTab(ALL)} testID="category-tab-all" />
+        {menu
+          .filter((cat) => cat.items.length > 0)
+          .map((cat) => (
+            <Chip key={cat.id} role="tab" label={categoryDisplayName(cat.name, locale).primary} selected={tab === cat.slug} onPress={() => setTab(cat.slug)} testID={`category-tab-${cat.slug}`} />
+          ))}
+      </ScrollView>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityLabel={t('menu.filters')}>
+        <Chip role="checkbox" emoji="🌱" label={t('menu.filterVegan')} selected={vegan} onPress={() => setVegan((v) => !v)} />
+        <Chip role="checkbox" emoji="😴" label={t('menu.filterNoCaffeine')} selected={noCaffeine} onPress={() => setNoCaffeine((v) => !v)} />
+      </View>
+      {toast && (
+        <Text style={[s.body, s.bold, { color: c.successInk }]} accessibilityLiveRegion="polite">
+          {toast}
         </Text>
       )}
-      renderItem={({ item }) => {
-        const name = itemDisplayName(item, locale);
-        const price = formatCAD(startingPrice(item), locale);
-        return (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${name.primary}, ${name.secondary}, ${t('menu.from', { price })}${item.isSoldOut ? `, ${t('menu.soldOut')}` : ''}`}
-            onPress={() => router.push(`/item/${item.slug}`)}
-            style={({ pressed }) => [s.card, { flexDirection: 'row', gap: 12, marginBottom: 12, opacity: pressed ? 0.85 : 1 }]}
-          >
-            <MenuImage url={item.imageUrl} size={84} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={[s.body, s.bold, { fontSize: 18 }]}>{name.primary}</Text>
-              <Text style={s.muted}>{name.secondary}</Text>
-              <Text style={[s.body, { marginTop: 4 }]}>{t('menu.from', { price })}</Text>
-              {item.isSoldOut && <Text style={[s.muted, { color: colors.lacquer[700], fontWeight: '700' }]}>{t('menu.soldOut')}</Text>}
-            </View>
-          </Pressable>
-        );
-      }}
-    />
+    </View>
+  );
+
+  return (
+    <View style={s.screen}>
+      <SectionList
+        contentContainerStyle={[s.content, { paddingBottom: CART_BAR_SPACE, gap: 12 }]}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} />}
+        sections={sections}
+        stickySectionHeadersEnabled={false}
+        ListHeaderComponent={header}
+        ListEmptyComponent={
+          <View style={{ alignItems: 'center', gap: 8, padding: 24 }}>
+            <Mascot mood="sleepy" />
+            <Text style={[s.body, { textAlign: 'center' }]}>{t('menu.noMatches')}</Text>
+          </View>
+        }
+        ListFooterComponent={settings ? <View style={{ marginTop: 8 }}><UberEatsButton url={settings.uberEatsUrl} /></View> : undefined}
+        renderSectionHeader={({ section }) => (
+          <View style={{ paddingTop: 8 }}>
+            <Text style={s.h2} accessibilityRole="header">{section.name.primary}</Text>
+            {section.name.secondary ? <Text style={s.muted}>{section.name.secondary}</Text> : null}
+          </View>
+        )}
+        renderItem={({ item }) => <MenuCard item={item} onAdded={(n) => setToast(t('menu.quickAdded', { name: n }))} />}
+      />
+      <CartBar />
+    </View>
   );
 }

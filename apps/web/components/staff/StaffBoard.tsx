@@ -4,6 +4,7 @@ import { subscribeToStoreOrders } from '@sitchill/api-client';
 import {
   BOARD_STATUSES,
   formatTime,
+  itemDisplayName,
   NEXT_STATUS,
   PREVIOUS_STATUS,
   STORE_TIME_ZONE,
@@ -28,6 +29,7 @@ interface BoardOrder {
   order_items: {
     name_vi: string;
     name_en: string;
+    name_fr: string;
     quantity: number;
     note: string | null;
     selections: { choiceName: Record<Locale, string> }[];
@@ -35,7 +37,7 @@ interface BoardOrder {
 }
 
 const FIELDS =
-  'id, status, pickup_number, customer_name, pickup_type, pickup_at, notes, paid_at, order_items (name_vi, name_en, quantity, note, selections)';
+  'id, status, pickup_number, customer_name, pickup_type, pickup_at, notes, paid_at, order_items (name_vi, name_en, name_fr, quantity, note, selections)';
 
 /** Two-tone chime synthesised with Web Audio (no audio asset needed). */
 function chime(ctx: AudioContext) {
@@ -157,9 +159,9 @@ export function StaffBoard() {
   };
 
   const columnStyle: Record<string, string> = {
-    received: 'border-stool-blue-500',
-    preparing: 'border-lacquer-500',
-    ready: 'border-lantern-500',
+    received: 'border-blue',
+    preparing: 'border-primary',
+    ready: 'border-mango',
   };
 
   return (
@@ -167,8 +169,8 @@ export function StaffBoard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-extrabold">{t('staff.board')}</h1>
         <div className="flex items-center gap-3">
-          <span className={`inline-flex items-center gap-2 font-semibold ${connected ? 'text-bamboo-700' : 'text-coffee-600'}`}>
-            <span aria-hidden="true" className={`h-3 w-3 rounded-full ${connected ? 'bg-bamboo-600' : 'bg-coffee-300'}`} />
+          <span className={`inline-flex items-center gap-2 font-semibold ${connected ? 'text-success-ink' : 'text-muted'}`}>
+            <span aria-hidden="true" className={`h-3 w-3 rounded-full ${connected ? 'bg-success' : 'bg-line'}`} />
             {connected ? t('staff.live') : t('staff.offline')}
           </span>
           <button type="button" className={`btn ${soundOn ? 'btn-secondary' : 'btn-blue'}`} onClick={enableSound} aria-pressed={soundOn}>
@@ -180,7 +182,7 @@ export function StaffBoard() {
         {announcement}
       </div>
       {error && (
-        <p role="alert" className="rounded-md bg-lacquer-100 p-3 font-semibold text-lacquer-700">
+        <p role="alert" className="rounded-md bg-primary-soft p-3 font-semibold text-primary-ink">
           {error}
         </p>
       )}
@@ -188,13 +190,13 @@ export function StaffBoard() {
         {BOARD_STATUSES.map((status) => {
           const list = orders.filter((o) => o.status === status);
           return (
-            <section key={status} aria-labelledby={`col-${status}`} className={`rounded-xl border-t-8 bg-cream-100 p-3 ${columnStyle[status]}`}>
+            <section key={status} aria-labelledby={`col-${status}`} className={`rounded-xl border-t-8 bg-surface-alt p-3 ${columnStyle[status]}`}>
               <h2 id={`col-${status}`} className="mb-3 flex items-center justify-between text-2xl font-bold">
                 {t(`order.status.${status}`)}
-                <span className="rounded-full bg-white px-3 text-lg">{list.length}</span>
+                <span className="rounded-full bg-surface px-3 text-lg">{list.length}</span>
               </h2>
               {list.length === 0 ? (
-                <p className="p-4 text-center text-coffee-600">{t('staff.noOrders')}</p>
+                <p className="p-4 text-center text-muted">{t('staff.noOrders')}</p>
               ) : (
                 <ul className="space-y-3">
                   {list.map((o) => {
@@ -217,15 +219,28 @@ export function StaffBoard() {
                         <ul className="space-y-1 text-lg">
                           {o.order_items.map((i, idx) => (
                             <li key={idx}>
-                              <span className="font-bold">{i.quantity}×</span> <span lang="vi">{i.name_vi}</span>
+                              {(() => {
+                                const name = itemDisplayName({ nameVi: i.name_vi, nameEn: i.name_en, nameFr: i.name_fr }, locale);
+                                return (
+                                  <>
+                                    <span className="font-bold">{i.quantity}×</span>{' '}
+                                    <span lang={name.primaryLang} className="font-bold">{name.primary}</span>
+                                    {name.secondary && (
+                                      <span lang={name.secondaryLang} className="block text-base text-muted">
+                                        {name.secondary}
+                                      </span>
+                                    )}
+                                  </>
+                                );
+                              })()}
                               {i.selections.length > 0 && (
-                                <span className="block text-base text-coffee-700">{i.selections.map((s) => s.choiceName[locale]).join(' · ')}</span>
+                                <span className="block text-base text-muted">{i.selections.map((s) => s.choiceName[locale]).join(' · ')}</span>
                               )}
                               {i.note && <span className="block text-base italic">“{i.note}”</span>}
                             </li>
                           ))}
                         </ul>
-                        {o.notes && <p className="rounded bg-lantern-100 p-2">📝 {o.notes}</p>}
+                        {o.notes && <p className="rounded bg-mango-soft p-2">📝 {o.notes}</p>}
                         <div className="flex flex-wrap gap-2">
                           {next && (
                             <button type="button" className="btn btn-primary flex-1 text-lg" onClick={() => void move(o, next)}>
@@ -238,7 +253,7 @@ export function StaffBoard() {
                             </button>
                           )}
                           {(o.status === 'received' || o.status === 'preparing') && (
-                            <button type="button" className="btn text-lacquer-700 underline" onClick={() => void move(o, 'cancelled')}>
+                            <button type="button" className="btn text-primary-ink underline" onClick={() => void move(o, 'cancelled')}>
                               {t('staff.cancelOrder')}
                             </button>
                           )}

@@ -1,8 +1,24 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
-import { colors, font, minTouchTarget, radii, semantic, spacing } from '@/lib/theme';
+import { font, fontSizes, minTouchTarget, radii, spacing, useTheme, type ThemeColors } from '@/lib/theme';
 
-type Variant = 'primary' | 'secondary' | 'blue' | 'ghost';
+type Variant = 'primary' | 'secondary' | 'blue' | 'mango' | 'ghost';
 
+function variantStyle(v: Variant, c: ThemeColors): { container: ViewStyle; text: string } {
+  switch (v) {
+    case 'primary':
+      return { container: { backgroundColor: c.primary }, text: c.onPrimary };
+    case 'secondary':
+      return { container: { backgroundColor: c.surface, borderWidth: 2, borderColor: c.lineStrong }, text: c.ink };
+    case 'blue':
+      return { container: { backgroundColor: c.blue }, text: c.onBlue };
+    case 'mango':
+      return { container: { backgroundColor: c.mango }, text: c.onMango };
+    case 'ghost':
+      return { container: { backgroundColor: 'transparent', borderWidth: 2, borderStyle: 'dashed', borderColor: c.muted }, text: c.muted };
+  }
+}
+
+/** Chunky pill button (≥ 48px tall). */
 export function Button({
   label,
   onPress,
@@ -22,7 +38,8 @@ export function Button({
   style?: ViewStyle;
   testID?: string;
 }) {
-  const v = variants[variant];
+  const { c } = useTheme();
+  const v = variantStyle(variant, c);
   return (
     <Pressable
       accessibilityRole="button"
@@ -32,28 +49,21 @@ export function Button({
       testID={testID}
       style={({ pressed }) => [styles.base, v.container, (disabled || loading) && styles.disabled, pressed && styles.pressed, style]}
     >
-      {loading ? <ActivityIndicator color={v.text.color} /> : <Text style={[styles.label, v.text]}>{label}</Text>}
+      {loading ? <ActivityIndicator color={v.text} /> : <Text style={[styles.label, { color: v.text }]}>{label}</Text>}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: minTouchTarget,
+    minHeight: minTouchTarget + 4,
     borderRadius: radii.pill,
     paddingHorizontal: spacing[5],
     paddingVertical: spacing[2],
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { fontFamily: font.bold, fontSize: 16 },
+  label: { fontFamily: font.bold, fontSize: fontSizes.base, textAlign: 'center' },
   disabled: { opacity: 0.55 },
-  pressed: { transform: [{ translateY: 1 }] },
+  pressed: { transform: [{ scale: 0.97 }] },
 });
-
-const variants: Record<Variant, { container: object; text: { color: string } }> = {
-  primary: { container: { backgroundColor: semantic.primary }, text: { color: colors.white } },
-  secondary: { container: { backgroundColor: colors.white, borderWidth: 2, borderColor: colors.coffee[800] }, text: { color: colors.coffee[900] } },
-  blue: { container: { backgroundColor: colors.stoolBlue[600] }, text: { color: colors.white } },
-  ghost: { container: { backgroundColor: 'transparent', borderWidth: 2, borderStyle: 'dashed', borderColor: colors.coffee[500] }, text: { color: colors.coffee[700] } },
-};

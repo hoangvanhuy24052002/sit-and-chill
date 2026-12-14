@@ -62,7 +62,7 @@ export default async function PrivacyPage() {
     <article className="card mx-auto max-w-3xl space-y-6 p-6 sm:p-10">
       <header>
         <h1 className="text-4xl font-extrabold">{t('privacy.title')}</h1>
-        <p className="text-sm text-coffee-600">{policy.updated}</p>
+        <p className="text-sm text-muted">{policy.updated}</p>
       </header>
       <p className="text-lg">{policy.intro}</p>
       {policy.sections.map((s) => (

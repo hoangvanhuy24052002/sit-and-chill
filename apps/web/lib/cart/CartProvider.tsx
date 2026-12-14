@@ -9,7 +9,8 @@ import {
 } from '@sitchill/core';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-const STORAGE_KEY = 'sitchill.cart.v1';
+// v2: menu v2 (shared option groups). Carts saved with v1 option ids are dropped.
+const STORAGE_KEY = 'sitchill.cart.v2';
 
 interface CartContextValue {
   lines: CartLine[];

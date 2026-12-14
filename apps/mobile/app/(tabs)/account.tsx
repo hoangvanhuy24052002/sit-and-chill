@@ -1,5 +1,5 @@
 import { fetchItemsByIds, fetchMyOrders, reorderLines, type OrderSummary } from '@sitchill/api-client';
-import { formatCAD, formatDateTime, STORE_TIME_ZONE, type OrderStatus } from '@sitchill/core';
+import { formatCAD, formatDateTime, itemDisplayName, STORE_TIME_ZONE, type OrderStatus } from '@sitchill/core';
 import type { User } from '@supabase/supabase-js';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -10,10 +10,12 @@ import { useCart } from '@/lib/cart';
 import { env } from '@/lib/env';
 import { useI18n } from '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
-import { colors, s } from '@/lib/theme';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { useTheme } from '@/lib/theme';
 
 export default function Account() {
   const { t, locale } = useI18n();
+  const { c, s } = useTheme();
   const cart = useCart();
   const [user, setUser] = useState<User | null>(null);
   const [orders, setOrders] = useState<OrderSummary[]>([]);
@@ -60,8 +62,8 @@ export default function Account() {
       {!user ? (
         <View style={s.card}>
           <Text style={s.h2} accessibilityRole="header">{mode === 'signIn' ? t('account.signIn') : t('account.signUp')}</Text>
-          <TextInput style={s.input} placeholder={t('account.email')} accessibilityLabel={t('account.email')} autoCapitalize="none" keyboardType="email-address" autoComplete="email" value={email} onChangeText={setEmail} />
-          <TextInput style={s.input} placeholder={t('account.password')} accessibilityLabel={t('account.password')} secureTextEntry autoComplete="password" value={password} onChangeText={setPassword} />
+          <TextInput style={s.input} placeholderTextColor={c.muted} placeholder={t('account.email')} accessibilityLabel={t('account.email')} autoCapitalize="none" keyboardType="email-address" autoComplete="email" value={email} onChangeText={setEmail} />
+          <TextInput style={s.input} placeholderTextColor={c.muted} placeholder={t('account.password')} accessibilityLabel={t('account.password')} secureTextEntry autoComplete="password" value={password} onChangeText={setPassword} />
           <Button label={mode === 'signIn' ? t('account.signIn') : t('account.signUp')} loading={busy} onPress={() => void submit()} />
           <Button variant="secondary" label={mode === 'signIn' ? t('account.signUp') : t('account.signIn')} onPress={() => setMode(mode === 'signIn' ? 'signUp' : 'signIn')} />
         </View>
@@ -72,7 +74,7 @@ export default function Account() {
           <Button variant="secondary" label={t('account.signOut')} onPress={() => void supabase.auth.signOut()} />
         </View>
       )}
-      {message && <Text style={[s.body, { color: colors.coffee[800] }]} accessibilityLiveRegion="polite">{message}</Text>}
+      {message && <Text style={[s.body, { color: c.ink }]} accessibilityLiveRegion="polite">{message}</Text>}
       {user && (
         <View style={{ gap: 12 }}>
           <Text style={s.h2} accessibilityRole="header">{t('account.history')}</Text>
@@ -83,14 +85,15 @@ export default function Account() {
               <Text style={s.muted}>
                 {formatDateTime(o.createdAt, locale, STORE_TIME_ZONE)} · {t(`order.status.${o.status as OrderStatus}`)} · {formatCAD(o.totalCents, locale)}
               </Text>
-              <Text style={s.body}>{o.items.map((i) => `${i.quantity} × ${i.nameVi}`).join(', ')}</Text>
+              <Text style={s.body}>{o.items.map((i) => `${i.quantity} × ${itemDisplayName(i, locale).primary}`).join(', ')}</Text>
               <Button label={t('account.reorder')} onPress={() => void reorder(o)} />
             </View>
           ))}
         </View>
       )}
       <View style={s.card}>
-        <Text style={[s.body, s.bold]}>{t('a11y.language')}</Text>
+        <ThemeToggle />
+        <Text style={[s.body, s.bold, { marginTop: 8 }]}>{t('a11y.language')}</Text>
         <LanguagePicker />
       </View>
       <Button variant="secondary" label={t('privacy.title')} onPress={() => void Linking.openURL(`${env.apiUrl}/privacy`)} />

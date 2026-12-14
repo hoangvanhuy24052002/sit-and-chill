@@ -7,9 +7,9 @@ export const POST = handler(async (req: Request) => {
   await requireStaff(req);
   const c = await parseBody(req, choiceCreateSchema);
   const { data, error } = await createAdminClient()
-    .from('option_choices')
+    .from('option_group_choices')
     .insert({
-      option_id: c.optionId,
+      group_id: c.optionId,
       code: c.code,
       name_en: c.nameEn,
       name_fr: c.nameFr,
@@ -20,7 +20,7 @@ export const POST = handler(async (req: Request) => {
     .select('id')
     .single();
   if (error?.code === '23505') throw new ApiError(409, 'CODE_TAKEN', 'This choice already exists');
-  if (error?.code === '23503') throw new ApiError(404, 'NOT_FOUND', 'Option not found');
+  if (error?.code === '23503') throw new ApiError(404, 'NOT_FOUND', 'Option group not found');
   if (error) throw error;
   return ok({ id: data.id }, { status: 201 });
 });

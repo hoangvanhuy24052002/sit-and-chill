@@ -13,27 +13,32 @@ import { useEffect } from 'react';
 import { CartProvider } from '@/lib/cart';
 import { env } from '@/lib/env';
 import { I18nProvider, useI18n } from '@/lib/i18n';
-import { colors, font } from '@/lib/theme';
+import { font, ThemeProvider, useTheme } from '@/lib/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
 function RootStack() {
   const { t } = useI18n();
+  const { c, mode } = useTheme();
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: colors.cream[50] },
-        headerTintColor: colors.coffee[900],
-        headerTitleStyle: { fontFamily: font.bold },
-        contentStyle: { backgroundColor: colors.cream[50] },
-      }}
-    >
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="item/[slug]" options={{ title: t('menu.customize') }} />
-      <Stack.Screen name="checkout" options={{ title: t('checkout.title') }} />
-      <Stack.Screen name="order/[id]" options={{ title: t('order.statusLabel'), headerBackVisible: false }} />
-      <Stack.Screen name="store" options={{ title: t('store.title') }} />
-    </Stack>
+    <>
+      <StatusBar style={mode === 'night' ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: c.canvas },
+          headerTintColor: c.ink,
+          headerTitleStyle: { fontFamily: font.bold },
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: c.canvas },
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="item/[slug]" options={{ title: t('menu.customize') }} />
+        <Stack.Screen name="checkout" options={{ title: t('checkout.title') }} />
+        <Stack.Screen name="order/[id]" options={{ title: t('order.statusLabel'), headerBackVisible: false }} />
+        <Stack.Screen name="store" options={{ title: t('store.title') }} />
+      </Stack>
+    </>
   );
 }
 
@@ -48,12 +53,13 @@ export default function RootLayout() {
 
   return (
     <StripeProvider publishableKey={env.stripePublishableKey} merchantIdentifier={env.merchantId} urlScheme="sitchill">
-      <I18nProvider>
-        <CartProvider>
-          <StatusBar style="dark" />
-          <RootStack />
-        </CartProvider>
-      </I18nProvider>
+      <ThemeProvider>
+        <I18nProvider>
+          <CartProvider>
+            <RootStack />
+          </CartProvider>
+        </I18nProvider>
+      </ThemeProvider>
     </StripeProvider>
   );
 }

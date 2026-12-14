@@ -8,9 +8,8 @@ export const BC_TAX_DEFAULTS: TaxConfig = {
     { code: 'PST', name: 'PST (BC)', rateBps: 700, active: true },
   ],
   categories: [
-    { code: 'prepared_food_beverage', name: 'Prepared food & beverages', rateCodes: ['GST'] },
-    { code: 'pst_taxable', name: 'GST + PST (e.g. sweetened carbonated drinks)', rateCodes: ['GST', 'PST'] },
-    { code: 'zero_rated', name: 'Zero-rated', rateCodes: [] },
+    { code: 'GST_ONLY', name: 'GST only', rateCodes: ['GST'] },
+    { code: 'GST_PST', name: 'GST + PST (sodas)', rateCodes: ['GST', 'PST'] },
   ],
 };
 

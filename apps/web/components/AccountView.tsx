@@ -1,7 +1,7 @@
 'use client';
 
 import { fetchItemsByIds, fetchMyOrders, fetchMyStaffRole, reorderLines, type OrderSummary } from '@sitchill/api-client';
-import { formatCAD, formatDateTime, STORE_TIME_ZONE, type OrderStatus } from '@sitchill/core';
+import { formatCAD, formatDateTime, itemDisplayName, STORE_TIME_ZONE, type OrderStatus } from '@sitchill/core';
 import type { User } from '@supabase/supabase-js';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -65,7 +65,7 @@ export function AccountView({ next }: { next: string | null }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-4xl font-extrabold">{t('account.title')}</h1>
-          <p className="text-coffee-700">{user.email}</p>
+          <p className="text-muted">{user.email}</p>
         </div>
         <div className="flex gap-2">
           {role && (
@@ -90,7 +90,7 @@ export function AccountView({ next }: { next: string | null }) {
       </div>
 
       <div role="status" aria-live="polite">
-        {notice && <p className="rounded-md bg-bamboo-100 p-3 font-semibold text-bamboo-700">{notice}</p>}
+        {notice && <p className="rounded-md bg-success-soft p-3 font-semibold text-success-ink">{notice}</p>}
       </div>
 
       <section aria-labelledby="history-heading" className="space-y-3">
@@ -107,12 +107,12 @@ export function AccountView({ next }: { next: string | null }) {
               <li key={o.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
                 <div>
                   <p className="font-display text-2xl font-bold">{o.pickupNumber}</p>
-                  <p className="text-sm text-coffee-700">
+                  <p className="text-sm text-muted">
                     {formatDateTime(o.createdAt, locale, STORE_TIME_ZONE)} · {t(`order.status.${o.status as OrderStatus}`)} ·{' '}
                     {formatCAD(o.totalCents, locale)}
                   </p>
-                  <p className="text-sm" lang="vi">
-                    {o.items.map((i) => `${i.quantity} × ${i.nameVi}`).join(', ')}
+                  <p className="text-sm">
+                    {o.items.map((i) => `${i.quantity} × ${itemDisplayName(i, locale).primary}`).join(', ')}
                   </p>
                 </div>
                 <div className="flex gap-2">

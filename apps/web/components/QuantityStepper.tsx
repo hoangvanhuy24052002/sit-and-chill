@@ -17,7 +17,7 @@ export function QuantityStepper({
 }) {
   const { t } = useI18n();
   const btn =
-    'grid h-11 w-11 place-items-center rounded-full border-2 border-coffee-800 bg-white text-xl font-bold disabled:opacity-40';
+    'grid h-11 w-11 place-items-center rounded-full border-2 border-line-strong bg-surface text-xl font-bold disabled:opacity-40';
   return (
     <div role="group" aria-label={label} className="flex items-center gap-2">
       <button type="button" className={btn} onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={t('item.decrease')}>

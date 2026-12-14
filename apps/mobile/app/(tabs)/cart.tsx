@@ -12,11 +12,14 @@ import { api } from '@/lib/api';
 import { useCart } from '@/lib/cart';
 import { errorKey } from '@/lib/errors';
 import { useI18n } from '@/lib/i18n';
-import { colors, s } from '@/lib/theme';
+import { ItemName } from '@/components/ItemName';
+import { Mascot } from '@/components/Mascot';
+import { useTheme } from '@/lib/theme';
 import { useStoreData } from '@/lib/useStoreData';
 
 export default function Cart() {
   const { t, locale } = useI18n();
+  const { c, s } = useTheme();
   const cart = useCart();
   const { settings } = useStoreData();
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
@@ -38,8 +41,11 @@ export default function Cart() {
 
   if (cart.lines.length === 0) {
     return (
-      <View style={[s.screen, s.content]}>
-        <Text style={s.body}>{t('cart.empty')}</Text>
+      <View style={[s.screen, s.content, { alignItems: 'stretch' }]}>
+        <View style={{ alignItems: 'center', gap: 8, paddingVertical: 16 }}>
+          <Mascot mood="sleepy" size={120} />
+          <Text style={[s.h2, { textAlign: 'center' }]}>{t('cart.emptyFun')}</Text>
+        </View>
         <Button label={t('cart.browse')} onPress={() => router.push('/menu')} />
         {settings && <UberEatsButton url={settings.uberEatsUrl} />}
       </View>
@@ -55,16 +61,16 @@ export default function Cart() {
           <View key={l.key} style={[s.card, { flexDirection: 'row', gap: 12 }]}>
             <MenuImage url={l.snapshot.imageUrl} size={64} />
             <View style={{ flex: 1, gap: 4 }}>
-              <View style={s.between}>
-                <Text style={[s.body, s.bold]}>{name.primary}</Text>
-                <Text style={s.body}>{formatCAD(unit * l.quantity, locale)}</Text>
+              <View style={[s.between, { alignItems: 'flex-start' }]}>
+                <ItemName name={name} />
+                <Text style={s.price}>{formatCAD(unit * l.quantity, locale)}</Text>
               </View>
               <Text style={s.muted}>{l.snapshot.selectionSummary[locale]}</Text>
               {l.note ? <Text style={s.muted}>“{l.note}”</Text> : null}
               <View style={s.between}>
                 <Stepper value={l.quantity} min={1} max={MAX_LINE_QUANTITY} onChange={(q) => cart.update(l.key, q)} />
                 <Pressable accessibilityRole="button" onPress={() => cart.remove(l.key)} style={{ minHeight: 44, justifyContent: 'center' }}>
-                  <Text style={{ color: colors.lacquer[700], fontWeight: '700' }}>{t('cart.remove', { name: name.primary })}</Text>
+                  <Text style={[s.body, s.bold, { color: c.primaryInk }]}>{t('cart.remove', { name: name.primary })}</Text>
                 </Pressable>
               </View>
             </View>

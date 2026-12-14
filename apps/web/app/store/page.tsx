@@ -43,7 +43,7 @@ export default async function StorePage() {
             <br />
             {store.city}, {store.province} {store.postalCode}
           </address>
-          <p className="text-sm text-coffee-600">{t('store.addressPlaceholderNote')}</p>
+          <p className="text-sm text-muted">{t('store.addressPlaceholderNote')}</p>
           <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="btn btn-blue">
             {t('store.mapLink')}
             <span className="sr-only"> {t('uber.opensNewTab')}</span>
@@ -70,7 +70,7 @@ export default async function StorePage() {
               {WEEK.map((d) => {
                 const h = store.hours.find((x) => x.weekday === d);
                 return (
-                  <tr key={d} className="border-b border-cream-200 last:border-0">
+                  <tr key={d} className="border-b border-line last:border-0">
                     <th scope="row" className="py-2 text-left font-semibold">
                       {t(`store.weekday.${d}` as 'store.weekday.0')}
                     </th>
@@ -80,7 +80,7 @@ export default async function StorePage() {
               })}
             </tbody>
           </table>
-          <p className="mt-4 text-sm text-coffee-600">America/Vancouver (Pacific Time)</p>
+          <p className="mt-4 text-sm text-muted">America/Vancouver (Pacific Time)</p>
         </section>
       </div>
     </div>

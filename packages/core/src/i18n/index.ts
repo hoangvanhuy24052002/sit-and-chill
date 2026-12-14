@@ -26,15 +26,41 @@ export function localized(text: LocalizedText, locale: Locale): string {
   return text[locale] || text.en;
 }
 
+export interface DisplayName {
+  /** Main name, in the UI language: shown first, larger and bold. */
+  primary: string;
+  /** Subtitle: Vietnamese (English in the Vietnamese UI). Shown smaller and muted. */
+  secondary: string;
+  primaryLang: Locale;
+  secondaryLang: Locale;
+}
+
 /**
- * Drink names are shown Vietnamese-first with a translation underneath,
- * e.g. "Cà Phê Sữa Đá" / "Iced Coffee with Condensed Milk".
+ * The UI language's name is the main name; Vietnamese is the subtitle.
+ *   en: "Iced Coffee with Condensed Milk" / "Cà Phê Sữa Đá"
+ *   fr: "Café glacé au lait concentré"    / "Cà Phê Sữa Đá"
+ *   vi: "Cà Phê Sữa Đá"                   / "Iced Coffee with Condensed Milk"
+ * The subtitle is empty when it would repeat the main name (e.g. "Matcha Latte").
  */
 export function itemDisplayName(
   item: { nameVi: string; nameEn: string; nameFr: string },
   locale: Locale,
-): { primary: string; secondary: string } {
-  return { primary: item.nameVi, secondary: locale === 'fr' ? item.nameFr : item.nameEn };
+): DisplayName {
+  const names: Record<Locale, string> = { en: item.nameEn, fr: item.nameFr || item.nameEn, vi: item.nameVi };
+  const secondaryLang: Locale = locale === 'vi' ? 'en' : 'vi';
+  const primary = names[locale];
+  const secondary = names[secondaryLang];
+  return {
+    primary,
+    secondary: secondary.trim().toLowerCase() === primary.trim().toLowerCase() ? '' : secondary,
+    primaryLang: locale,
+    secondaryLang,
+  };
+}
+
+/** Same rule for category titles. */
+export function categoryDisplayName(name: LocalizedText, locale: Locale): DisplayName {
+  return itemDisplayName({ nameEn: name.en, nameFr: name.fr, nameVi: name.vi }, locale);
 }
 
 export function formatTime(date: Date | string, locale: Locale, timeZone: string): string {

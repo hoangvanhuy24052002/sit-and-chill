@@ -79,21 +79,21 @@ export function AuthForm({ onSignedIn }: { onSignedIn: () => void }) {
           onChange={(e) => setPassword(e.target.value)}
         />
         {mode === 'signUp' && (
-          <p id={`${ids.password}-hint`} className="mt-1 text-sm text-coffee-600">
+          <p id={`${ids.password}-hint`} className="mt-1 text-sm text-muted">
             {t('account.passwordHint')}
           </p>
         )}
       </div>
       {mode === 'signUp' && (
         <div className="flex items-start gap-3">
-          <input id={ids.marketing} type="checkbox" className="mt-1 h-5 w-5 accent-lacquer-600" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
+          <input id={ids.marketing} type="checkbox" className="mt-1 h-5 w-5 accent-primary" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
           <label htmlFor={ids.marketing} className="text-sm">
             {t('checkout.marketing')}
           </label>
         </div>
       )}
       {message && (
-        <p role={message.kind === 'error' ? 'alert' : 'status'} className={`rounded-md p-3 font-semibold ${message.kind === 'error' ? 'bg-lacquer-100 text-lacquer-700' : 'bg-bamboo-100 text-bamboo-700'}`}>
+        <p role={message.kind === 'error' ? 'alert' : 'status'} className={`rounded-md p-3 font-semibold ${message.kind === 'error' ? 'bg-primary-soft text-primary-ink' : 'bg-success-soft text-success-ink'}`}>
           {message.text}
         </p>
       )}
@@ -102,7 +102,7 @@ export function AuthForm({ onSignedIn }: { onSignedIn: () => void }) {
       </button>
       <p className="text-center text-sm">
         {mode === 'signIn' ? t('account.noAccount') : t('account.haveAccount')}{' '}
-        <button type="button" className="min-h-[44px] font-semibold text-stool-blue-600 underline" onClick={() => setMode(mode === 'signIn' ? 'signUp' : 'signIn')}>
+        <button type="button" className="min-h-[44px] font-semibold text-blue-ink underline" onClick={() => setMode(mode === 'signIn' ? 'signUp' : 'signIn')}>
           {mode === 'signIn' ? t('account.signUp') : t('account.signIn')}
         </button>
       </p>

@@ -1,13 +1,14 @@
 /**
- * SIT&Chill design tokens — the single source of truth for web (Tailwind v4 theme.css)
- * and mobile (React Native StyleSheet). Inspired by Saigon sidewalk cafés:
- * roasted coffee, condensed-milk cream, lacquer red, plastic-stool red/blue,
- * bamboo green and Hội An lantern gold.
+ * SIT&Chill design tokens: the single source of truth for web (Tailwind v4
+ * theme.css) and mobile (React Native). A Saigon sidewalk café for students:
+ * coffee brown and condensed-milk cream, with plastic-stool red, electric blue,
+ * mango yellow and lotus pink accents, bamboo green for success, and a
+ * "Night Chill" dark mode with neon-sign accents.
  */
 
 export const colors = {
   coffee: {
-    950: '#1E120C',
+    950: '#140D0A',
     900: '#2B1A12',
     800: '#3E2519',
     700: '#5A3825',
@@ -17,63 +18,175 @@ export const colors = {
     100: '#EADBCB',
   },
   cream: {
-    50: '#FFFBF3',
-    100: '#FDF4E3',
-    200: '#F7E6C8',
-    300: '#EED6AC',
+    50: '#FFF8EC',
+    100: '#FDF0D9',
+    200: '#F7E4C4',
+    300: '#EBD5B0',
   },
-  lacquer: {
-    700: '#8E1D17',
-    600: '#B3261E',
-    500: '#D0392B',
-    100: '#F9DEDA',
-  },
+  /** Plastic-stool red. */
   stoolRed: {
-    600: '#C62F2F',
+    700: '#9E1A15',
+    600: '#C2261F',
     500: '#E23D3D',
+    100: '#FDE2DE',
   },
-  stoolBlue: {
-    600: '#1D62B8',
-    500: '#2F7BDB',
-    100: '#DCE9FA',
+  /** Electric blue (the other plastic stool). */
+  electric: {
+    700: '#123FB0',
+    600: '#1A4FD6',
+    500: '#3D6BFF',
+    100: '#E0E8FF',
+  },
+  mango: {
+    700: '#7A4E00',
+    500: '#FFC233',
+    300: '#FFD978',
+    100: '#FFF1CC',
+  },
+  lotus: {
+    700: '#A3184F',
+    500: '#F06292',
+    100: '#FDE3EE',
   },
   bamboo: {
-    700: '#2F5F2B',
-    600: '#3B7536',
-    500: '#5A9A4B',
-    100: '#E3F0DA',
+    700: '#235C26',
+    600: '#2E7031',
+    500: '#4C9A4F',
+    100: '#E1F2DC',
   },
+  /** Hội An lantern gold (glows). */
   lantern: {
     500: '#F2B33D',
     300: '#F8D27F',
     100: '#FDF0CF',
   },
+  /** Neon-sign accents for Night Chill. */
+  neon: {
+    red: '#FF6B6B',
+    blue: '#5CC8FF',
+    mango: '#FFD166',
+    pink: '#FF8CC6',
+    green: '#5BE38F',
+  },
   white: '#FFFFFF',
 } as const;
 
-/** Semantic aliases used by components. */
-export const semantic = {
-  background: colors.cream[50],
-  surface: colors.white,
-  surfaceAlt: colors.cream[100],
-  text: colors.coffee[900],
-  textMuted: colors.coffee[600],
-  border: colors.cream[300],
-  primary: colors.lacquer[600],
-  primaryHover: colors.lacquer[700],
-  onPrimary: colors.white,
-  accent: colors.stoolBlue[600],
-  success: colors.bamboo[600],
-  successSoft: colors.bamboo[100],
-  warning: colors.lantern[500],
-  danger: colors.lacquer[700],
-  focus: colors.stoolBlue[500],
-} as const;
+/** Semantic colours. Components use these names, never raw palette values. */
+export interface ThemeColors {
+  canvas: string;
+  surface: string;
+  surfaceAlt: string;
+  ink: string;
+  muted: string;
+  line: string;
+  lineStrong: string;
+  primary: string;
+  primaryHover: string;
+  onPrimary: string;
+  primaryInk: string;
+  primarySoft: string;
+  blue: string;
+  onBlue: string;
+  blueInk: string;
+  blueSoft: string;
+  mango: string;
+  onMango: string;
+  mangoInk: string;
+  mangoSoft: string;
+  lotus: string;
+  onLotus: string;
+  lotusInk: string;
+  lotusSoft: string;
+  success: string;
+  onSuccess: string;
+  successInk: string;
+  successSoft: string;
+  inverse: string;
+  onInverse: string;
+  focus: string;
+  glow: string;
+}
+
+export type ThemeName = 'light' | 'night';
+
+export const themes: Record<ThemeName, ThemeColors> = {
+  light: {
+    canvas: colors.cream[50],
+    surface: colors.white,
+    surfaceAlt: colors.cream[100],
+    ink: colors.coffee[900],
+    muted: colors.coffee[600],
+    line: colors.cream[300],
+    lineStrong: colors.coffee[800],
+    primary: colors.stoolRed[600],
+    primaryHover: colors.stoolRed[700],
+    onPrimary: colors.white,
+    primaryInk: colors.stoolRed[700],
+    primarySoft: colors.stoolRed[100],
+    blue: colors.electric[600],
+    onBlue: colors.white,
+    blueInk: colors.electric[700],
+    blueSoft: colors.electric[100],
+    mango: colors.mango[500],
+    onMango: colors.coffee[900],
+    mangoInk: colors.mango[700],
+    mangoSoft: colors.mango[100],
+    lotus: colors.lotus[500],
+    onLotus: colors.coffee[900],
+    lotusInk: colors.lotus[700],
+    lotusSoft: colors.lotus[100],
+    success: colors.bamboo[600],
+    onSuccess: colors.white,
+    successInk: colors.bamboo[700],
+    successSoft: colors.bamboo[100],
+    inverse: colors.coffee[900],
+    onInverse: colors.cream[50],
+    focus: colors.electric[500],
+    glow: colors.lantern[500],
+  },
+  night: {
+    canvas: colors.coffee[950],
+    surface: '#221710',
+    surfaceAlt: '#2E2017',
+    ink: '#FDF3E3',
+    muted: '#D9BFA3',
+    line: '#4A3527',
+    lineStrong: '#E8D5BC',
+    primary: colors.neon.red,
+    primaryHover: '#FF8A8A',
+    onPrimary: colors.coffee[950],
+    primaryInk: colors.neon.red,
+    primarySoft: '#3D1716',
+    blue: colors.neon.blue,
+    onBlue: colors.coffee[950],
+    blueInk: colors.neon.blue,
+    blueSoft: '#0F2A3A',
+    mango: colors.neon.mango,
+    onMango: colors.coffee[950],
+    mangoInk: colors.neon.mango,
+    mangoSoft: '#3A2D0F',
+    lotus: colors.neon.pink,
+    onLotus: colors.coffee[950],
+    lotusInk: colors.neon.pink,
+    lotusSoft: '#3D1530',
+    success: colors.neon.green,
+    onSuccess: colors.coffee[950],
+    successInk: colors.neon.green,
+    successSoft: '#10301D',
+    inverse: '#FDF3E3',
+    onInverse: colors.coffee[950],
+    focus: colors.neon.blue,
+    glow: colors.neon.mango,
+  },
+};
+
+/** @deprecated Use `themes.light` (kept for the light theme defaults). */
+export const semantic = themes.light;
 
 export const fonts = {
-  /** UI font — full Vietnamese diacritic support (đ, ư, ơ, ă, ê, ô). */
+  /** UI font with full Vietnamese diacritic support (đ, ư, ơ, ă, ê, ô). */
   sans: 'Be Vietnam Pro',
-  /** Friendly display font for headings — also ships a Vietnamese subset. */
+  /** Chunky display font for headings; ships a Vietnamese subset. */
   display: 'Baloo 2',
 } as const;
 
@@ -93,29 +206,40 @@ export const spacing = {
 } as const;
 
 export const radii = {
-  sm: 6,
-  md: 12,
-  lg: 20,
+  sm: 8,
+  md: 14,
+  lg: 22,
   xl: 28,
   pill: 999,
 } as const;
 
+/** Type scale in px, shared by web and mobile. */
 export const fontSizes = {
-  xs: 12,
-  sm: 14,
-  base: 16,
-  lg: 18,
-  xl: 22,
-  '2xl': 28,
-  '3xl': 36,
-  '4xl': 48,
-  /** Pickup number on the confirmation screen and staff board. */
-  pickup: 96,
+  xs: 14,
+  sm: 15,
+  /** Body text: at least 17px. */
+  base: 17,
+  lg: 19,
+  xl: 21,
+  '2xl': 26,
+  '3xl': 32,
+  '4xl': 40,
+  /** Menu card item name (20–22). */
+  cardName: 21,
+  /** Item details title (28–32). */
+  itemTitle: 30,
+  /** Prices (18–20, bold). */
+  price: 19,
+  /** Vietnamese (secondary) name (15–16). */
+  subtitle: 16,
+  /** Pickup number on the confirmation screen and staff board (≥ 72). */
+  pickup: 88,
 } as const;
 
 export const shadows = {
-  card: '0 1px 2px rgba(43, 26, 18, 0.06), 0 4px 16px rgba(43, 26, 18, 0.08)',
-  lantern: '0 0 24px 6px rgba(242, 179, 61, 0.55)',
+  card: '0 2px 4px rgba(43, 26, 18, 0.06), 0 10px 28px rgba(43, 26, 18, 0.10)',
+  pop: '0 4px 0 rgba(43, 26, 18, 0.18)',
+  lantern: '0 0 28px 8px rgba(242, 179, 61, 0.55)',
 } as const;
 
 export const motion = {

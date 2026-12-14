@@ -15,12 +15,12 @@ export function TotalsTable({ totals, locale, t }: { totals: TotalsLike; locale:
         <dd>{formatCAD(totals.subtotalCents, locale)}</dd>
       </div>
       {totals.taxes.map((tax) => (
-        <div key={tax.code} className="flex justify-between text-coffee-700" data-testid={`tax-${tax.code}`}>
+        <div key={tax.code} className="flex justify-between text-muted" data-testid={`tax-${tax.code}`}>
           <dt>{t('order.tax', { name: tax.code, rate: formatRate(tax.rateBps, locale) })}</dt>
           <dd>{formatCAD(tax.amountCents, locale)}</dd>
         </div>
       ))}
-      <div className="flex justify-between border-t-2 border-cream-300 pt-2 text-lg font-bold">
+      <div className="flex justify-between border-t-2 border-line pt-2 text-lg font-bold">
         <dt>{t('order.total')}</dt>
         <dd data-testid="total">{formatCAD(totals.totalCents, locale)}</dd>
       </div>

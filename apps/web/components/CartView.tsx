@@ -5,6 +5,7 @@ import { useCart } from '@/lib/cart/CartProvider';
 import { useI18n } from '@/lib/i18n/client';
 import { errorKey, useQuote } from '@/lib/useQuote';
 import { CartLineRow } from './CartLineRow';
+import { Mascot } from './Mascot';
 import { PhinLoader } from './PhinLoader';
 import { TotalsTable } from './TotalsTable';
 import { UberEatsButton } from './UberEatsButton';
@@ -20,8 +21,9 @@ export function CartView({ uberEatsUrl }: { uberEatsUrl: string }) {
     <div className="space-y-6">
       <h1 className="text-4xl font-extrabold">{t('cart.title')}</h1>
       {cart.lines.length === 0 ? (
-        <div className="card space-y-4 p-8 text-center">
-          <p className="text-lg">{t('cart.empty')}</p>
+        <div className="card flex flex-col items-center gap-4 p-8 text-center">
+          <Mascot mood="sleepy" size={130} />
+          <p className="text-xl font-bold">{t('cart.empty')}</p>
           <Link href="/menu" className="btn btn-primary">
             {t('cart.browse')}
           </Link>
@@ -45,14 +47,14 @@ export function CartView({ uberEatsUrl }: { uberEatsUrl: string }) {
               {t('checkout.summary')}
             </h2>
             {error && (
-              <p role="alert" className="rounded-md bg-lacquer-100 p-3 font-semibold text-lacquer-700">
+              <p role="alert" className="rounded-md bg-primary-soft p-3 font-semibold text-primary-ink">
                 {error.lineIndexes.length > 0 ? t('cart.someUnavailable') : t(errorKey(error.code))}
               </p>
             )}
             {quote ? (
               <>
                 <TotalsTable totals={quote.totals} locale={locale} t={t} />
-                <p className="text-sm text-coffee-600">{t('cart.confirmedByCafe')}</p>
+                <p className="text-sm text-muted">{t('cart.confirmedByCafe')}</p>
               </>
             ) : (
               !error && <PhinLoader label={t('a11y.loading')} size={56} />
@@ -66,8 +68,8 @@ export function CartView({ uberEatsUrl }: { uberEatsUrl: string }) {
             >
               {t('cart.checkout')}
             </Link>
-            <div className="border-t-2 border-cream-200 pt-4">
-              <p className="mb-2 text-sm text-coffee-700">{t('cart.orDelivery')}</p>
+            <div className="border-t-2 border-line pt-4">
+              <p className="mb-2 text-sm text-muted">{t('cart.orDelivery')}</p>
               <UberEatsButton url={uberEatsUrl} t={t} className="w-full" />
             </div>
           </aside>

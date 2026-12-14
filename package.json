@@ -17,6 +17,7 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
+    "db:seed:menu": "docker exec -i supabase_db_sit-and-chill psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q < supabase/seeds/menu.sql",
     "db:types": "supabase gen types typescript --local > packages/api-client/src/database.generated.ts",
     "stripe:listen": "stripe listen --forward-to localhost:3000/api/stripe/webhook",
     "format": "prettier --write .",

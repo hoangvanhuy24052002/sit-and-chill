@@ -2,7 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { addToCart, cartCount, removeLine, setQuantity, type CartLine } from '@sitchill/core';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-const KEY = 'sitchill.cart.v1';
+// v2: menu v2 changed option ids, so carts saved by older builds are dropped.
+const KEY = 'sitchill.cart.v2';
 
 interface Cart {
   lines: CartLine[];

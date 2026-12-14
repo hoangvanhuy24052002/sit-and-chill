@@ -7,7 +7,7 @@ Decisions made where the spec was silent or unclear. Each one can be changed; wh
 - **One store.** The schema supports several stores (`store_id` everywhere), but the apps use one store, set by `NEXT_PUBLIC_STORE_ID` / `EXPO_PUBLIC_STORE_ID`. The seeded id is `11111111-1111-4111-8111-111111111111`.
 - **Placeholder store details.** The address ("0000 Placeholder Street, Burnaby, BC V5H 0A0"), phone `(604) 555-0123`, email `hello@sitchill.example` and map coordinates are placeholders in `supabase/seed.sql`. In a running app, edit them in the `stores` table.
 - **Placeholder hours.** Open daily 07:00–22:00 Pacific. The owner changes them in Staff → Settings.
-- **Placeholder menu and prices.** The seed has 17 items: Vietnamese coffees, teas, smoothies, Soda Chanh and snacks, priced in CAD. Bánh mì is a single item with a filling option, not one item per filling.
+- **Menu.** The menu is the 33 items in 5 categories (Coffee, Tea, Smoothies & Juices, Soda, Snacks) from the December 2026 update, seeded by `supabase/seeds/menu.sql`. See "Menu v2 and redesign" below.
 - **Placeholder photos.** Menu photos are illustrated SVGs in `apps/web/public/menu/`. Real photos can be uploaded to the `menu-images` Storage bucket and set per item in Staff → Menu.
 - **Pickup only.** Delivery goes through Uber Eats via a link only (no Uber API). The Uber Eats URL starts empty, so the button shows "Coming soon" and does nothing until the owner sets an `https://` URL.
 - **Pickup numbers.**
@@ -21,7 +21,7 @@ Decisions made where the spec was silent or unclear. Each one can be changed; wh
 
 ## Tax (British Columbia)
 
-- GST is 5% on every item. PST is 7% only on items in the `pst_taxable` tax category; the seed puts only Soda Chanh there, as a sweetened carbonated drink. Coffee, tea, smoothies and prepared food are treated as PST-exempt.
+- GST is 5% on every item. PST is 7% only on items in the `GST_PST` tax category. The seed puts the three sodas there (Soda Chanh, Soda Dâu, Soda Việt Quất) as sweetened carbonated drinks. Everything else is `GST_ONLY`. Older categories (`prepared_food_beverage`, `pst_taxable`) were mapped to these two by the menu v2 migration; old orders keep their own tax snapshot.
 - Rates and categories are stored in the database (`tax_rates`, `tax_categories`, `tax_category_rates`). The owner can change the rates in Staff → Settings.
 - Tax is calculated per tax type on the order subtotal and rounded half-up to the cent. Each order stores a snapshot of the rates it used.
 - **Please confirm the classification of each item with your accountant.**
@@ -80,3 +80,38 @@ Decisions made where the spec was silent or unclear. Each one can be changed; wh
   - The `*:no-turbo` scripts run the same tasks through `pnpm -r`.
   - `PW_CHANNEL=msedge` runs the end-to-end tests with the system Edge browser.
   - CI on Linux uses Turbo and Chromium as normal.
+
+## Menu v2 and redesign (December 2026 update)
+
+**Database** (`supabase/migrations/20261214000000_menu_v2.sql`, a new migration; old migrations untouched)
+
+- **Column names follow the existing style.** `base_price_cents` was renamed to `price_regular_cents` and `price_large_cents` was added (empty = one size only). The tax column keeps its name, `tax_category_code`, with values `GST_ONLY` / `GST_PST`.
+- **Size is a shared option group.** `size` has Regular and Large. It is linked only to items that have a large price, and Large costs the difference between the two prices. Saving a large price in Staff → Menu links it automatically; clearing it unlinks it.
+- **Shared option groups.** These are temperature, sweetness, ice, milk, extra shot and toppings. Each item chooses which groups apply. An item can override the default choice (for example, Cà Phê Trứng defaults to Hot).
+- **Ice is ignored when Temperature is Hot.** It is hidden in the apps, and the server drops it from pricing.
+- **Toppings:** up to 3, $0.85 each.
+- **No deletions.** The old option tables were copied into the new ones before being dropped. Orders, users and settings were not changed. Items and categories that are no longer on the menu are hidden, not deleted, because past orders point to them.
+
+**Menu content**
+
+- **Option groups per item.**
+  - Temperature applies only to drinks that are good both ways (Bạc Xỉu, Cà Phê Muối, Cà Phê Trứng, Golden Lotus Tea, classic milk tea, Matcha Latte).
+  - Coconut water and sugarcane juice have no sweetness option, because they are naturally sweet.
+- **Allergens.** Dairy was added to the milk-based coffees (Cà Phê Sữa Đá, Bạc Xỉu, Cà Phê Muối) even where the spec did not list it, because they contain condensed milk or cream. Nothing was added where the spec gave no basis. **Please check every allergen list with the kitchen.**
+- **Caffeine levels** were chosen as follows:
+  - **High:** black and milk phin coffees and the cold brew.
+  - **Medium:** coffees with lots of milk, egg or coconut, plus lotus tea and matcha.
+  - **Low:** fruit teas, milk teas and cocoa.
+  - **None:** smoothies, juices, sodas and food.
+- **Vietnamese names not given in the spec:** "Cà Phê Ủ Lạnh SIT&Chill" for the cold brew. "Matcha Latte" stays the same in all languages, so no repeated subtitle is shown.
+- **Placeholder images.** New illustrated SVGs were added for the items without art: cold brew, milk tea, coconut, cocoa, berry soda, chè and flan.
+
+**Apps**
+
+- **Carts saved before the update are cleared.** The storage key is now `sitchill.cart.v2` on web and mobile, because the option ids changed.
+- **Staff limits.** Staff (not the owner) can create items only as `GST_ONLY`. Changing an item's tax category is still owner-only.
+- **Bug fix.** Editing one field of an item in Staff → Menu could reset other fields (badges, caffeine) to their defaults. Edits now change only the fields that were sent.
+- **Night Chill.** It follows the phone or computer setting until the customer picks a theme. The choice is remembered: in a `theme` cookie on the web, and on the phone in the app.
+- **"Share my drink".** On the web it uses the browser's share sheet with a generated image, or downloads the image where sharing files is not supported. On mobile it uses the system share sheet (`react-native-view-shot` + `expo-sharing`).
+- **"Your usuals"** shows the 4 drinks a signed-in customer orders most (same item and options) from their last 20 orders, at today's prices.
+- **"Trending now"** shows Best Seller items first, then Must Try. It is not based on sales data yet.

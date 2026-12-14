@@ -16,7 +16,7 @@ export const PATCH = handler(async (req: Request, ctx: { params: Promise<{ id: s
   if (p.nameFr !== undefined) row.name_fr = p.nameFr;
   if (p.nameVi !== undefined) row.name_vi = p.nameVi;
   const { data, error } = await createAdminClient()
-    .from('option_choices')
+    .from('option_group_choices')
     .update(row)
     .eq('id', id.data)
     .select('id')

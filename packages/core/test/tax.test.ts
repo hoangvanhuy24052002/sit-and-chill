@@ -18,7 +18,7 @@ describe('applyBasisPoints', () => {
 describe('BC taxes (GST 5% on all, PST 7% only on PST-taxable)', () => {
   it('coffee and food are GST only', () => {
     const taxes = computeTaxes(
-      [{ amountCents: 575, taxCategoryCode: 'prepared_food_beverage' }],
+      [{ amountCents: 575, taxCategoryCode: 'GST_ONLY' }],
       BC_TAX_DEFAULTS,
     );
     expect(taxes).toEqual([
@@ -28,7 +28,7 @@ describe('BC taxes (GST 5% on all, PST 7% only on PST-taxable)', () => {
   });
 
   it('sweetened carbonated drinks get GST + PST', () => {
-    const taxes = computeTaxes([{ amountCents: 495, taxCategoryCode: 'pst_taxable' }], BC_TAX_DEFAULTS);
+    const taxes = computeTaxes([{ amountCents: 495, taxCategoryCode: 'GST_PST' }], BC_TAX_DEFAULTS);
     expect(taxes.find((t) => t.code === 'GST')?.amountCents).toBe(25); // 24.75
     expect(taxes.find((t) => t.code === 'PST')?.amountCents).toBe(35); // 34.65
   });
@@ -36,13 +36,13 @@ describe('BC taxes (GST 5% on all, PST 7% only on PST-taxable)', () => {
   it('mixed basket: GST on everything, PST only on the soda', () => {
     const taxes = computeTaxes(
       [
-        { amountCents: 1150, taxCategoryCode: 'prepared_food_beverage' },
-        { amountCents: 495, taxCategoryCode: 'pst_taxable' },
-        { amountCents: 300, taxCategoryCode: 'zero_rated' },
+        { amountCents: 1150, taxCategoryCode: 'GST_ONLY' },
+        { amountCents: 495, taxCategoryCode: 'GST_PST' },
+        { amountCents: 300, taxCategoryCode: 'GST_ONLY' },
       ],
       BC_TAX_DEFAULTS,
     );
-    expect(taxes.find((t) => t.code === 'GST')).toMatchObject({ taxableCents: 1645, amountCents: 82 });
+    expect(taxes.find((t) => t.code === 'GST')).toMatchObject({ taxableCents: 1945, amountCents: 97 });
     expect(taxes.find((t) => t.code === 'PST')).toMatchObject({ taxableCents: 495, amountCents: 35 });
   });
 
@@ -51,7 +51,7 @@ describe('BC taxes (GST 5% on all, PST 7% only on PST-taxable)', () => {
       ...BC_TAX_DEFAULTS,
       rates: BC_TAX_DEFAULTS.rates.map((r) => (r.code === 'PST' ? { ...r, rateBps: 1000 } : r)),
     };
-    const taxes = computeTaxes([{ amountCents: 1000, taxCategoryCode: 'pst_taxable' }], config);
+    const taxes = computeTaxes([{ amountCents: 1000, taxCategoryCode: 'GST_PST' }], config);
     expect(taxes.find((t) => t.code === 'PST')?.amountCents).toBe(100);
   });
 
@@ -60,7 +60,7 @@ describe('BC taxes (GST 5% on all, PST 7% only on PST-taxable)', () => {
       ...BC_TAX_DEFAULTS,
       rates: BC_TAX_DEFAULTS.rates.map((r) => (r.code === 'PST' ? { ...r, active: false } : r)),
     };
-    expect(computeTaxes([{ amountCents: 1000, taxCategoryCode: 'pst_taxable' }], config)).toHaveLength(1);
+    expect(computeTaxes([{ amountCents: 1000, taxCategoryCode: 'GST_PST' }], config)).toHaveLength(1);
   });
 
   it('throws on unknown tax category rather than under-charging', () => {

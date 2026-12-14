@@ -22,7 +22,7 @@ export function StaffNav({ role }: { role: StaffRole }) {
               href={tab.href}
               aria-current={pathname === tab.href ? 'page' : undefined}
               className={`inline-flex min-h-[44px] items-center rounded-full px-5 text-lg font-semibold ${
-                pathname === tab.href ? 'bg-coffee-900 text-cream-50' : 'bg-white text-coffee-800 hover:bg-cream-200'
+                pathname === tab.href ? 'bg-inverse text-on-inverse' : 'bg-surface text-ink hover:bg-surface-alt'
               }`}
             >
               {tab.label}
@@ -30,7 +30,7 @@ export function StaffNav({ role }: { role: StaffRole }) {
           </li>
         ))}
       </ul>
-      <span className="rounded-full bg-stool-blue-100 px-3 py-1 text-sm font-semibold text-stool-blue-600">{role}</span>
+      <span className="rounded-full bg-blue-soft px-3 py-1 text-sm font-semibold text-blue-ink">{role}</span>
     </nav>
   );
 }

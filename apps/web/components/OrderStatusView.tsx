@@ -1,6 +1,6 @@
 'use client';
 
-import { ApiRequestError, subscribeToOrderStatus } from '@sitchill/api-client';
+import { ApiRequestError, fetchItemsByIds, subscribeToOrderStatus } from '@sitchill/api-client';
 import {
   formatDateTime,
   formatTime,
@@ -13,8 +13,13 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api/client';
 import { useI18n } from '@/lib/i18n/client';
+import { publicEnv } from '@/lib/publicEnv';
 import { getBrowserClient } from '@/lib/supabase/browser';
+import { Confetti } from './Confetti';
+import { ItemName } from './ItemName';
 import { Lantern } from './Lantern';
+import { Mascot } from './Mascot';
+import { ShareDrinkButton } from './ShareDrinkButton';
 import { PhinLoader } from './PhinLoader';
 import { StatusStepper } from './StatusStepper';
 import { TotalsTable } from './TotalsTable';
@@ -26,6 +31,20 @@ export function OrderStatusView({ orderId, token }: { orderId: string; token: st
   const [order, setOrder] = useState<OrderView | null>(null);
   const [notFound, setNotFound] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [shareImage, setShareImage] = useState<string | null>(null);
+  const isReady = order?.status === 'ready';
+  const firstItemId = order?.items[0]?.menuItemId ?? null;
+
+  // Order ready: a little buzz (where supported) and the drink photo for the share card.
+  useEffect(() => {
+    if (!isReady) return;
+    navigator.vibrate?.([60, 40, 60]);
+    if (firstItemId) {
+      fetchItemsByIds(getBrowserClient(), [firstItemId], publicEnv.storeId)
+        .then((items) => setShareImage(items[0]?.imageUrl ?? null))
+        .catch(() => undefined);
+    }
+  }, [isReady, firstItemId]);
 
   // Initial load + polling fallback (also reconciles Stripe if a webhook is late).
   useEffect(() => {
@@ -90,10 +109,13 @@ export function OrderStatusView({ orderId, token }: { orderId: string; token: st
       ? t('order.asapPickup')
       : t('order.pickupAt', { time: formatDateTime(order.pickupAt, locale, STORE_TIME_ZONE) });
 
+  const firstName = order.items[0] ? itemDisplayName(order.items[0], locale) : null;
+
   return (
     <div className="mx-auto max-w-2xl space-y-6">
+      {ready && <Confetti />}
       <section
-        className={`card relative overflow-hidden p-6 text-center sm:p-10 ${ready ? 'ready-pulse bg-lantern-100' : ''}`}
+        className={`card relative overflow-hidden p-6 text-center sm:p-10 ${ready ? 'ready-pulse bg-mango-soft' : ''}`}
         aria-labelledby="pickup-heading"
       >
         <div aria-hidden="true" className="absolute left-4 top-0">
@@ -102,18 +124,34 @@ export function OrderStatusView({ orderId, token }: { orderId: string; token: st
         <div aria-hidden="true" className="absolute right-4 top-0">
           <Lantern lit={ready} />
         </div>
-        <p className="font-semibold text-bamboo-700">{t('order.title')}</p>
-        <h1 id="pickup-heading" ref={headingRef} tabIndex={-1} className="mt-4 text-lg font-semibold text-coffee-700">
+        <div className="flex justify-center">
+          <Mascot mood={ready ? 'wink' : 'happy'} size={ready ? 120 : 96} />
+        </div>
+        <p className="neon mt-2 font-display text-2xl font-extrabold text-primary-ink sm:text-3xl" data-testid="order-headline">
+          {ready ? t('order.readyFun') : t('order.brewing')} <span aria-hidden="true">{ready ? '🎉' : '☕'}</span>
+        </p>
+        <p className="mt-1 font-semibold text-success-ink">{t('order.title')}</p>
+        <h1 id="pickup-heading" ref={headingRef} tabIndex={-1} className="mt-4 text-lg font-semibold text-muted focus:outline-none">
           {t('order.pickupNumber')}
         </h1>
         <p
-          className="font-display text-[length:var(--text-pickup)] font-extrabold leading-none tracking-wider text-coffee-900"
+          className={`neon font-display text-[length:var(--text-pickup)] font-extrabold leading-none tracking-wider sm:text-[7.5rem] ${ready ? 'text-primary-ink' : 'text-ink'}`}
           data-testid="pickup-number"
         >
           {order.pickupNumber}
         </p>
-        <p className="mt-2 text-coffee-700">{t('order.showAtCounter')}</p>
+        <p className="mt-2 text-muted">{t('order.showAtCounter')}</p>
         <p className="mt-1 font-semibold">{pickupText}</p>
+        {ready && firstName && order.pickupNumber && (
+          <div className="mt-6">
+            <ShareDrinkButton
+              name={firstName.primary}
+              subtitle={firstName.secondary}
+              pickupNumber={order.pickupNumber}
+              imageUrl={shareImage}
+            />
+          </div>
+        )}
       </section>
 
       <section className="card space-y-4 p-5" aria-labelledby="status-heading">
@@ -122,12 +160,12 @@ export function OrderStatusView({ orderId, token }: { orderId: string; token: st
         </h2>
         <div role="status" aria-live="assertive" data-testid="order-status" data-status={order.status}>
           {ready && (
-            <p className="mb-4 rounded-md bg-lantern-300 p-3 text-center text-lg font-bold text-coffee-900">
-              {t('order.readyBanner')}
+            <p className="mb-4 rounded-2xl bg-mango p-3 text-center text-lg font-extrabold text-on-mango">
+              {t('order.readyBanner')} <span aria-hidden="true">🎉</span>
             </p>
           )}
           {order.status === 'cancelled' ? (
-            <p className="rounded-md bg-lacquer-100 p-3 font-semibold text-lacquer-700">{t('order.cancelledBanner')}</p>
+            <p className="rounded-md bg-primary-soft p-3 font-semibold text-primary-ink">{t('order.cancelledBanner')}</p>
           ) : (
             <>
               <span className="sr-only">{t(`order.status.${order.status}`)}</span>
@@ -142,26 +180,26 @@ export function OrderStatusView({ orderId, token }: { orderId: string; token: st
           <h2 id="receipt-heading" className="text-xl font-bold">
             {t('order.receipt')}
           </h2>
-          <p className="text-sm text-coffee-600">
+          <p className="text-sm text-muted">
             {t('order.placedAt', { time: formatTime(order.createdAt, locale, STORE_TIME_ZONE) })}
           </p>
         </div>
-        <ul className="divide-y divide-cream-200">
+        <ul className="divide-y divide-line">
           {order.items.map((item, i) => {
             const name = itemDisplayName(item, locale);
             return (
               <li key={i} className="flex justify-between gap-3 py-2">
-                <div>
-                  <p className="font-semibold">
-                    {item.quantity} × <span lang="vi">{name.primary}</span>
-                  </p>
-                  <p className="text-sm text-coffee-600">{name.secondary}</p>
+                <div className="flex min-w-0 gap-2">
+                  <span className="text-lg font-bold">{item.quantity}×</span>
+                  <div className="min-w-0">
+                  <ItemName name={name} />
                   {item.selections.length > 0 && (
-                    <p className="text-sm text-coffee-700">{item.selections.map((s) => s.choiceName[locale]).join(' · ')}</p>
+                    <p className="text-sm text-muted">{item.selections.map((s) => s.choiceName[locale]).join(' · ')}</p>
                   )}
                   {item.note && <p className="text-sm italic">“{item.note}”</p>}
+                  </div>
                 </div>
-                <p>{formatCAD(item.lineTotalCents, locale)}</p>
+                <p className="shrink-0 font-bold">{formatCAD(item.lineTotalCents, locale)}</p>
               </li>
             );
           })}
@@ -178,7 +216,7 @@ export function OrderStatusView({ orderId, token }: { orderId: string; token: st
           locale={locale}
           t={t}
         />
-        <p className="text-sm text-coffee-600">{t('order.emailSent')}</p>
+        <p className="text-sm text-muted">{t('order.emailSent')}</p>
       </section>
 
       <div className="text-center">

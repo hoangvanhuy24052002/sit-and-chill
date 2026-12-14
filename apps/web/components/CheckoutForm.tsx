@@ -4,6 +4,7 @@ import { ApiRequestError } from '@sitchill/api-client';
 import {
   formatCAD,
   formatDateTime,
+  itemDisplayName,
   STORE_TIME_ZONE,
   toLineInputs,
   type CheckoutResponse,
@@ -128,13 +129,13 @@ export function CheckoutForm({ user }: { user: { email: string; name: string } |
                 void submit();
               }}
             >
-              <p className="text-sm text-coffee-700">
+              <p className="text-sm text-muted">
                 {user ? (
                   t('checkout.signedInAs', { email: user.email })
                 ) : (
                   <>
                     {t('checkout.guest')}{' '}
-                    <Link href="/account?next=/checkout" className="font-semibold text-stool-blue-600 underline">
+                    <Link href="/account?next=/checkout" className="font-semibold text-blue-ink underline">
                       {t('checkout.signInPrompt')}
                     </Link>
                   </>
@@ -152,7 +153,7 @@ export function CheckoutForm({ user }: { user: { email: string; name: string } |
                 ).map(([key, label, value, set, type, autoComplete, required]) => (
                   <div key={key}>
                     <label htmlFor={ids[key]} className="label">
-                      {label} {!required && <span className="font-normal text-coffee-600">({t('common.optional')})</span>}
+                      {label} {!required && <span className="font-normal text-muted">({t('common.optional')})</span>}
                     </label>
                     <input
                       id={ids[key]}
@@ -167,7 +168,7 @@ export function CheckoutForm({ user }: { user: { email: string; name: string } |
                       aria-describedby={fieldErrors[key] ? `${ids[key]}-err` : undefined}
                     />
                     {fieldErrors[key] && (
-                      <p id={`${ids[key]}-err`} className="mt-1 text-sm font-semibold text-lacquer-700">
+                      <p id={`${ids[key]}-err`} className="mt-1 text-sm font-semibold text-primary-ink">
                         {fieldErrors[key]}
                       </p>
                     )}
@@ -177,7 +178,7 @@ export function CheckoutForm({ user }: { user: { email: string; name: string } |
                   <input
                     id={ids.marketing}
                     type="checkbox"
-                    className="mt-1 h-5 w-5 shrink-0 accent-lacquer-600"
+                    className="mt-1 h-5 w-5 shrink-0 accent-primary"
                     checked={marketing}
                     onChange={(e) => setMarketing(e.target.checked)}
                   />
@@ -192,18 +193,18 @@ export function CheckoutForm({ user }: { user: { email: string; name: string } |
                 {!slots ? (
                   <PhinLoader label={t('a11y.loading')} size={48} />
                 ) : paused ? (
-                  <p role="alert" className="rounded-md bg-lantern-100 p-3 font-semibold">
+                  <p role="alert" className="rounded-md bg-mango-soft p-3 font-semibold">
                     {t('checkout.paused')}
                     {slots.pauseMessage && <span className="mt-1 block font-normal">{slots.pauseMessage}</span>}
                   </p>
                 ) : (
                   <>
-                    {!slots.isOpen && <p className="text-coffee-700">{t('checkout.storeClosed')}</p>}
+                    {!slots.isOpen && <p className="text-muted">{t('checkout.storeClosed')}</p>}
                     <label className="flex min-h-[44px] items-center gap-3">
                       <input
                         type="radio"
                         name="pickupType"
-                        className="h-5 w-5 accent-lacquer-600"
+                        className="h-5 w-5 accent-primary"
                         checked={pickupType === 'asap'}
                         disabled={!slots.asapAvailable}
                         onChange={() => setPickupType('asap')}
@@ -214,7 +215,7 @@ export function CheckoutForm({ user }: { user: { email: string; name: string } |
                       <input
                         type="radio"
                         name="pickupType"
-                        className="h-5 w-5 accent-lacquer-600"
+                        className="h-5 w-5 accent-primary"
                         checked={pickupType === 'scheduled'}
                         disabled={slots.slots.length === 0}
                         onChange={() => setPickupType('scheduled')}
@@ -245,20 +246,20 @@ export function CheckoutForm({ user }: { user: { email: string; name: string } |
 
               <div>
                 <label htmlFor={ids.notes} className="label">
-                  {t('checkout.notes')} <span className="font-normal text-coffee-600">({t('common.optional')})</span>
+                  {t('checkout.notes')} <span className="font-normal text-muted">({t('common.optional')})</span>
                 </label>
                 <textarea id={ids.notes} className="field" rows={2} maxLength={280} value={notes} onChange={(e) => setNotes(e.target.value)} />
               </div>
 
-              <p className="text-sm text-coffee-700">
+              <p className="text-sm text-muted">
                 {t('checkout.privacyNote')}{' '}
-                <Link href="/privacy" className="font-semibold text-stool-blue-600 underline">
+                <Link href="/privacy" className="font-semibold text-blue-ink underline">
                   {t('checkout.privacyLink')}
                 </Link>
               </p>
 
               {formError && (
-                <p role="alert" className="rounded-md bg-lacquer-100 p-3 font-semibold text-lacquer-700">
+                <p role="alert" className="rounded-md bg-primary-soft p-3 font-semibold text-primary-ink">
                   {formError}
                 </p>
               )}
@@ -286,9 +287,9 @@ export function CheckoutForm({ user }: { user: { email: string; name: string } |
                 />
               ) : (
                 <div className="space-y-3">
-                  <p className="rounded-md bg-lantern-100 p-3 text-sm font-semibold">{t('checkout.testMode')}</p>
+                  <p className="rounded-md bg-mango-soft p-3 text-sm font-semibold">{t('checkout.testMode')}</p>
                   {formError && (
-                    <p role="alert" className="rounded-md bg-lacquer-100 p-3 font-semibold text-lacquer-700">
+                    <p role="alert" className="rounded-md bg-primary-soft p-3 font-semibold text-primary-ink">
                       {formError}
                     </p>
                   )}
@@ -324,13 +325,17 @@ export function CheckoutForm({ user }: { user: { email: string; name: string } |
             {cart.lines.map((l) => (
               <li key={l.key} className="flex justify-between gap-2">
                 <span>
-                  {l.quantity} × <span lang="vi">{l.snapshot.nameVi}</span>
+                  {l.quantity} ×{' '}
+                  <span lang={itemDisplayName(l.snapshot, locale).primaryLang} className="font-semibold">
+                    {itemDisplayName(l.snapshot, locale).primary}
+                  </span>
                 </span>
+                <span className="shrink-0 font-semibold">{formatCAD(l.snapshot.unitPriceCents * l.quantity, locale)}</span>
               </li>
             ))}
           </ul>
           {quoteError && (
-            <p role="alert" className="rounded-md bg-lacquer-100 p-3 font-semibold text-lacquer-700">
+            <p role="alert" className="rounded-md bg-primary-soft p-3 font-semibold text-primary-ink">
               {t(errorKey(quoteError.code))}
             </p>
           )}
