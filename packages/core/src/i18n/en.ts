@@ -298,7 +298,7 @@ export const en = {
   'home.heroTitle': 'Saigon street coffee, Burnaby chill',
   'home.heroBody': 'Slow-drip phin coffee, low plastic stools and a big Canadian welcome. Order ahead and pick it up on your way.',
   'home.orderNow': 'Order now',
-  'home.heroPhotoAlt': 'A glass of iced coffee with milk on a café table',
+  'home.heroPhotoAlt': 'A Vietnamese phin filter dripping coffee, next to a glass of ice',
   'home.photoCredit': 'Photo: {name} on {site}',
   // ---- About page -----------------------------------------------------
   'about.title': 'About Sit&Chill',

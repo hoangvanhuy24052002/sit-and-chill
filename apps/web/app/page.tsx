@@ -72,7 +72,7 @@ export default async function HomePage() {
                 />
               </div>
               <span aria-hidden="true" className="sticker sticker-best_seller absolute -left-2 bottom-10 text-base">
-                ☕ Cà phê sữa đá
+                ☕ Cà phê phin
               </span>
               <figcaption className="mt-2 text-right text-xs text-muted">
                 <a href={HERO_PHOTO.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">

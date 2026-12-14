@@ -35,3 +35,6 @@ Ordering, Stripe payments, pickup numbers (A-001…, daily reset, Pacific time),
 ## Workflow
 - Before writing code, list the files you plan to create or change. Open important edited files in VS Code with `code -r <path>`.
 - At the end: run `pnpm lint`, `pnpm typecheck`, `pnpm test` (on Windows with Smart App Control: the `*:no-turbo` variants, and `PW_CHANNEL=msedge pnpm test:e2e`) and fix every failure; print a table of files created, changed or deleted; start the app (`pnpm dev` → http://localhost:3000, `pnpm dev:mobile` → scan the QR code with Expo Go) and say which screens show the changes.
+
+## How to work with me
+Follow the working rules in @AGENTS.md: plan first, one file at a time, explain each file in simple words, and end with a learning summary.

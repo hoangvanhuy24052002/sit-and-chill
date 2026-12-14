@@ -299,7 +299,7 @@ export const fr: Record<MessageKey, string> = {
   'home.heroTitle': 'Café de rue de Saïgon, chill à Burnaby',
   'home.heroBody': 'Du café au phin goutte à goutte, de petits tabourets en plastique et un accueil bien canadien. Commande d’avance et passe le chercher.',
   'home.orderNow': 'Commander',
-  'home.heroPhotoAlt': 'Un verre de café glacé au lait sur une table de café',
+  'home.heroPhotoAlt': 'Un filtre phin vietnamien qui fait couler le café, à côté d’un verre de glaçons',
   'home.photoCredit': 'Photo : {name} sur {site}',
   'about.title': 'À propos de Sit&Chill',
   'about.eyebrow': 'Saïgon × Burnaby',

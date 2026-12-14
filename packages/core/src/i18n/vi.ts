@@ -297,7 +297,7 @@ export const vi: Record<MessageKey, string> = {
   'home.heroTitle': 'Cà phê vỉa hè Sài Gòn, chill giữa Burnaby',
   'home.heroBody': 'Cà phê phin nhỏ giọt, ghế nhựa thấp và lời chào thân thiện kiểu Canada. Đặt trước rồi ghé lấy nhé.',
   'home.orderNow': 'Đặt ngay',
-  'home.heroPhotoAlt': 'Ly cà phê sữa đá trên bàn quán cà phê',
+  'home.heroPhotoAlt': 'Phin cà phê đang nhỏ giọt, bên cạnh ly đá',
   'home.photoCredit': 'Ảnh: {name} trên {site}',
   'about.title': 'Về Sit&Chill',
   'about.eyebrow': 'Sài Gòn × Burnaby',

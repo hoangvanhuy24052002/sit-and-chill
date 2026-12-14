@@ -29,3 +29,6 @@ supabase/.branches/
 
 .DS_Store
 *.log
+
+# Unsplash API key for the photo script
+.env.photos

@@ -12,4 +12,11 @@ export interface PhotoCredit {
   url: string;
 }
 
-export const HERO_PHOTO: PhotoCredit | null = null;
+export const HERO_PHOTO: PhotoCredit | null = {
+  src: '/photos/hero.webp',
+  width: 880,
+  height: 1100,
+  photographer: "NAM CZ",
+  site: 'Unsplash',
+  url: 'https://unsplash.com/photos/a-glass-of-water-and-a-cup-of-coffee-on-a-table-RFKpgayllWQ?utm_source=sit-and-chill&utm_medium=referral',
+};
