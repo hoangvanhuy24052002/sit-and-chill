@@ -1,1 +1,1 @@
-Follow the working rules in `AGENTS.md` (plan first, one file at a time, explain each file in simple words, learning summary at the end) and the coding rules in `CLAUDE.md`.
+Follow the rules in `AGENTS.md`: Part A is how to work with the owner (plan first, one file at a time, explain each file in simple words, learning summary at the end), Part B is the project's coding rules.
