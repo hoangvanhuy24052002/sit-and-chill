@@ -1,0 +1,42 @@
+{
+  "name": "sit-and-chill",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@sitchill/web",
+    "dev:mobile": "pnpm --filter @sitchill/mobile start",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @sitchill/web test:e2e",
+    "check": "turbo run lint typecheck test",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:types": "supabase gen types typescript --local > packages/api-client/src/database.generated.ts",
+    "stripe:listen": "stripe listen --forward-to localhost:3000/api/stripe/webhook",
+    "format": "prettier --write .",
+    "lint:no-turbo": "pnpm -r --workspace-concurrency=1 run lint",
+    "typecheck:no-turbo": "pnpm -r --workspace-concurrency=1 run typecheck",
+    "test:no-turbo": "pnpm -r --workspace-concurrency=1 run test",
+    "check:no-turbo": "pnpm lint:no-turbo && pnpm typecheck:no-turbo && pnpm test:no-turbo",
+    "db:test": "supabase test db"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@next/eslint-plugin-next": "^16.5.1",
+    "eslint": "^9.39.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.10.2",
+    "supabase": "^3.6.0",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

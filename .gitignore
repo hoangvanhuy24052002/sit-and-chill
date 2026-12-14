@@ -1,0 +1,31 @@
+node_modules/
+.turbo/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# expo
+apps/mobile/.expo/
+apps/mobile/ios/
+apps/mobile/android/
+apps/mobile/web-build/
+
+# playwright
+apps/web/test-results/
+apps/web/playwright-report/
+
+# supabase
+supabase/.temp/
+supabase/.branches/
+
+.DS_Store
+*.log

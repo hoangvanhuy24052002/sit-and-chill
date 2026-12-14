@@ -1,0 +1,5 @@
+pnpm-lock.yaml
+.next
+.expo
+node_modules
+supabase/.temp

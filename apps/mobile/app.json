@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "SIT&Chill",
+    "slug": "sit-and-chill",
+    "scheme": "sitchill",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFFBF3",
+    "ios": {
+      "bundleIdentifier": "ca.sitchill.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "ca.sitchill.app"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-localization",
+      [
+        "expo-splash-screen",
+        { "backgroundColor": "#FFFBF3" }
+      ],
+      [
+        "@stripe/stripe-react-native",
+        { "merchantIdentifier": "merchant.ca.sitchill.app", "enableGooglePay": true }
+      ]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}

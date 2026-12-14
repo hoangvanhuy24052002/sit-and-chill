@@ -1,0 +1,214 @@
+@import 'tailwindcss';
+@import '@sitchill/ui/theme.css';
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+  }
+  /* Highly visible keyboard focus (WCAG 2.4.7). */
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--color-lantern-300);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Components                                                          */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px; /* touch target */
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    transition:
+      background-color 150ms,
+      transform 150ms;
+  }
+  .btn:active:not([aria-disabled='true']):not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn-primary {
+    background: var(--color-lacquer-600);
+    color: var(--color-white);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-lacquer-700);
+  }
+  .btn-secondary {
+    background: var(--color-white);
+    color: var(--color-coffee-900);
+    border: 2px solid var(--color-coffee-800);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--color-cream-100);
+  }
+  .btn-blue {
+    background: var(--color-stool-blue-600);
+    color: var(--color-white);
+  }
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .card {
+    background: var(--color-white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--color-cream-300);
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+    color: var(--color-coffee-900);
+  }
+  .field:focus-visible {
+    border-color: var(--color-stool-blue-500);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--color-lacquer-600);
+  }
+  .label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motifs                                                              */
+/* ------------------------------------------------------------------ */
+@layer utilities {
+  /* Saigon sidewalk tiles: subtle diamond pattern. */
+  .bg-tiles {
+    background-color: var(--color-cream-100);
+    background-image:
+      linear-gradient(45deg, rgb(201 166 138 / 0.14) 25%, transparent 25%),
+      linear-gradient(-45deg, rgb(201 166 138 / 0.14) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgb(201 166 138 / 0.14) 75%),
+      linear-gradient(-45deg, transparent 75%, rgb(201 166 138 / 0.14) 75%);
+    background-size: 32px 32px;
+    background-position:
+      0 0,
+      0 16px,
+      16px -16px,
+      -16px 0;
+  }
+  /* Light rattan weave. */
+  .bg-rattan {
+    background-color: var(--color-cream-200);
+    background-image:
+      repeating-linear-gradient(0deg, rgb(156 107 74 / 0.08) 0 2px, transparent 2px 8px),
+      repeating-linear-gradient(90deg, rgb(156 107 74 / 0.08) 0 2px, transparent 2px 8px);
+  }
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* Phin drip loading animation */
+@keyframes phin-drip {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(26px) scale(0.9);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(30px) scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes phin-fill {
+  from {
+    transform: scaleY(0.2);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.phin-drop {
+  animation: phin-drip 1.4s ease-in infinite;
+}
+.phin-drop-2 {
+  animation-delay: 0.7s;
+}
+.phin-fill {
+  transform-origin: bottom;
+  animation: phin-fill 2.8s ease-in-out infinite alternate;
+}
+
+/* Lantern glow when an order is Ready */
+@keyframes lantern-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgb(242 179 61 / 0.55));
+  }
+  50% {
+    filter: drop-shadow(0 0 22px rgb(242 179 61 / 0.95));
+  }
+}
+.lantern-glow {
+  animation: lantern-glow 2.4s ease-in-out infinite;
+}
+@keyframes ready-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(242 179 61 / 0.5);
+  }
+  50% {
+    box-shadow: 0 0 32px 8px rgb(242 179 61 / 0.6);
+  }
+}
+.ready-pulse {
+  animation: ready-pulse 2.4s ease-in-out infinite;
+}
+
+/* Respect reduced-motion preferences (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,0 +1,46 @@
+import Link from 'next/link';
+import type { StoreInfo, Translate } from '@sitchill/core';
+import { LogoMark } from './Logo';
+
+export function Footer({ t, store }: { t: Translate; store: StoreInfo | null }) {
+  return (
+    <footer className="mt-16 bg-coffee-900 text-cream-100">
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:grid-cols-3">
+        <div className="flex items-start gap-3">
+          <LogoMark size={48} />
+          <div>
+            <p className="font-display text-xl font-bold">SIT&amp;Chill</p>
+            <p className="text-sm text-cream-200">{t('app.tagline')}</p>
+          </div>
+        </div>
+        {store && (
+          <address className="not-italic text-sm text-cream-200">
+            {store.addressLine1}
+            <br />
+            {store.city}, {store.province} {store.postalCode}
+            <br />
+            {store.phone}
+          </address>
+        )}
+        <ul className="space-y-1 text-sm">
+          <li>
+            <Link className="underline-offset-4 hover:underline" href="/store">
+              {t('store.hours')}
+            </Link>
+          </li>
+          <li>
+            <Link className="underline-offset-4 hover:underline" href="/privacy">
+              {t('privacy.title')}
+            </Link>
+          </li>
+          <li>
+            <Link className="underline-offset-4 hover:underline" href="/staff">
+              {t('nav.staff')}
+            </Link>
+          </li>
+        </ul>
+      </div>
+      <div aria-hidden="true" className="h-3 bg-[repeating-linear-gradient(90deg,var(--color-stool-red-500)_0_24px,var(--color-stool-blue-500)_24px_48px)]" />
+    </footer>
+  );
+}
