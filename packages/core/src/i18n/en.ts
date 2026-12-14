@@ -170,6 +170,13 @@ export const en = {
   'account.reorderSkipped': 'Some items are no longer available and were skipped.',
   'account.checkEmail': 'Check your email to confirm your account, then sign in.',
   'account.invalidCredentials': 'Email or password is incorrect.',
+  'account.emailNotConfirmed': 'Your email isn’t confirmed yet. Open the link we emailed you (check spam too), then sign in.',
+  'account.resendConfirmation': 'Send the link again',
+  'account.confirmationResent': 'New link sent to {email}.',
+  'account.tooManyAttempts': 'Too many tries. Please wait a minute and try again.',
+  'account.alreadyRegistered': 'This email already has an account. Try signing in instead.',
+  'account.weakPassword': 'Please choose a stronger password (at least 8 characters).',
+  'account.authFailed': 'Something went wrong. Please try again.',
   'account.passwordHint': 'At least 8 characters.',
 
   'privacy.title': 'Privacy policy',

@@ -1,5 +1,5 @@
 import { fetchItemsByIds, fetchMyOrders, reorderLines, type OrderSummary } from '@sitchill/api-client';
-import { formatCAD, formatDateTime, itemDisplayName, STORE_TIME_ZONE, type OrderStatus } from '@sitchill/core';
+import { authErrorKey, formatCAD, formatDateTime, itemDisplayName, STORE_TIME_ZONE, type OrderStatus } from '@sitchill/core';
 import type { User } from '@supabase/supabase-js';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -24,6 +24,8 @@ export default function Account() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // True when sign-in failed only because the email link hasn't been clicked yet.
+  const [needsConfirm, setNeedsConfirm] = useState(false);
 
   const refresh = useCallback(async () => {
     const { data } = await supabase.auth.getUser();
@@ -40,13 +42,29 @@ export default function Account() {
   const submit = async () => {
     setBusy(true);
     setMessage(null);
+    setNeedsConfirm(false);
     const { data, error } =
       mode === 'signIn'
         ? await supabase.auth.signInWithPassword({ email, password })
         : await supabase.auth.signUp({ email, password, options: { data: { locale } } });
     setBusy(false);
-    if (error) setMessage(mode === 'signIn' ? t('account.invalidCredentials') : error.message);
+    if (error) {
+      const key = authErrorKey(error, mode);
+      setNeedsConfirm(key === 'account.emailNotConfirmed');
+      setMessage(t(key));
+    }
     else if (mode === 'signUp' && !data.session) setMessage(t('account.checkEmail'));
+  };
+
+  const resend = async () => {
+    setBusy(true);
+    const { error } = await supabase.auth.resend({ type: 'signup', email });
+    setBusy(false);
+    if (error) setMessage(t(authErrorKey(error, 'signUp')));
+    else {
+      setNeedsConfirm(false);
+      setMessage(t('account.confirmationResent', { email }));
+    }
   };
 
   const reorder = async (o: OrderSummary) => {
@@ -65,6 +83,7 @@ export default function Account() {
           <TextInput style={s.input} placeholderTextColor={c.muted} placeholder={t('account.email')} accessibilityLabel={t('account.email')} autoCapitalize="none" keyboardType="email-address" autoComplete="email" value={email} onChangeText={setEmail} />
           <TextInput style={s.input} placeholderTextColor={c.muted} placeholder={t('account.password')} accessibilityLabel={t('account.password')} secureTextEntry autoComplete="password" value={password} onChangeText={setPassword} />
           <Button label={mode === 'signIn' ? t('account.signIn') : t('account.signUp')} loading={busy} onPress={() => void submit()} />
+          {needsConfirm && <Button variant="secondary" label={t('account.resendConfirmation')} disabled={busy} onPress={() => void resend()} />}
           <Button variant="secondary" label={mode === 'signIn' ? t('account.signUp') : t('account.signIn')} onPress={() => setMode(mode === 'signIn' ? 'signUp' : 'signIn')} />
         </View>
       ) : (

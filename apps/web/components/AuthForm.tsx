@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { authErrorKey } from '@sitchill/core';
 import { useI18n } from '@/lib/i18n/client';
 import { getBrowserClient } from '@/lib/supabase/browser';
 
@@ -16,28 +17,46 @@ export function AuthForm({ onSignedIn, initialMode = 'signIn' }: { onSignedIn: (
   const [marketing, setMarketing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: 'error' | 'info'; text: string } | null>(null);
+  // True when sign-in failed only because the email link hasn't been clicked yet.
+  const [needsConfirm, setNeedsConfirm] = useState(false);
+  const redirectTo = () => `${window.location.origin}/auth/callback`;
+
+  const resend = async () => {
+    setBusy(true);
+    const { error } = await getBrowserClient().auth.resend({ type: 'signup', email, options: { emailRedirectTo: redirectTo() } });
+    setBusy(false);
+    if (error) setMessage({ kind: 'error', text: t(authErrorKey(error, 'signUp')) });
+    else {
+      setNeedsConfirm(false);
+      setMessage({ kind: 'info', text: t('account.confirmationResent', { email }) });
+    }
+  };
 
   const submit = async () => {
     setBusy(true);
     setMessage(null);
+    setNeedsConfirm(false);
     const supabase = getBrowserClient();
     if (mode === 'signIn') {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
-      if (error) setMessage({ kind: 'error', text: t('account.invalidCredentials') });
-      else onSignedIn();
+      if (error) {
+        const key = authErrorKey(error, 'signIn');
+        setNeedsConfirm(key === 'account.emailNotConfirmed');
+        setMessage({ kind: 'error', text: t(key) });
+      } else onSignedIn();
       return;
     }
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: redirectTo(),
         data: { full_name: fullName, locale, marketing_opt_in: marketing },
       },
     });
     setBusy(false);
-    if (error) setMessage({ kind: 'error', text: error.message });
+    if (error) setMessage({ kind: 'error', text: t(authErrorKey(error, 'signUp')) });
     else if (data.session) onSignedIn();
     else setMessage({ kind: 'info', text: t('account.checkEmail') });
   };
@@ -98,6 +117,11 @@ export function AuthForm({ onSignedIn, initialMode = 'signIn' }: { onSignedIn: (
         <p role={message.kind === 'error' ? 'alert' : 'status'} className={`rounded-md p-3 font-semibold ${message.kind === 'error' ? 'bg-primary-soft text-primary-ink' : 'bg-success-soft text-success-ink'}`}>
           {message.text}
         </p>
+      )}
+      {needsConfirm && (
+        <button type="button" className="btn btn-secondary w-full" disabled={busy} onClick={() => void resend()} data-testid="auth-resend">
+          {t('account.resendConfirmation')}
+        </button>
       )}
       <button type="submit" className="btn btn-primary w-full" disabled={busy} data-testid="auth-submit">
         {busy ? t('checkout.processing') : mode === 'signIn' ? t('account.signIn') : t('account.signUp')}

@@ -11,3 +11,4 @@ export * from './validation.ts';
 export * from './i18n/index.ts';
 export * from './selectionSummary.ts';
 export * from './menu.ts';
+export * from './authErrors.ts';

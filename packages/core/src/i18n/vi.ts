@@ -172,6 +172,13 @@ export const vi: Record<MessageKey, string> = {
   'account.reorderSkipped': 'Một số món không còn nên đã được bỏ qua.',
   'account.checkEmail': 'Kiểm tra email để xác nhận tài khoản, sau đó đăng nhập.',
   'account.invalidCredentials': 'Email hoặc mật khẩu không đúng.',
+  'account.emailNotConfirmed': 'Email của bạn chưa được xác nhận. Mở đường link tụi mình đã gửi (xem cả thư rác), rồi đăng nhập lại nhé.',
+  'account.resendConfirmation': 'Gửi lại link',
+  'account.confirmationResent': 'Đã gửi link mới tới {email}.',
+  'account.tooManyAttempts': 'Bạn thử quá nhiều lần. Đợi một phút rồi thử lại nhé.',
+  'account.alreadyRegistered': 'Email này đã có tài khoản. Hãy thử đăng nhập.',
+  'account.weakPassword': 'Hãy chọn mật khẩu mạnh hơn (ít nhất 8 ký tự).',
+  'account.authFailed': 'Có lỗi xảy ra. Vui lòng thử lại.',
   'account.passwordHint': 'Ít nhất 8 ký tự.',
 
   'privacy.title': 'Chính sách quyền riêng tư',

@@ -173,6 +173,13 @@ export const fr: Record<MessageKey, string> = {
   'account.reorderSkipped': 'Certains articles ne sont plus disponibles et ont été ignorés.',
   'account.checkEmail': 'Vérifiez vos courriels pour confirmer votre compte, puis connectez-vous.',
   'account.invalidCredentials': 'Courriel ou mot de passe incorrect.',
+  'account.emailNotConfirmed': 'Ton courriel n’est pas encore confirmé. Ouvre le lien qu’on t’a envoyé (vérifie aussi les indésirables), puis connecte-toi.',
+  'account.resendConfirmation': 'Renvoyer le lien',
+  'account.confirmationResent': 'Nouveau lien envoyé à {email}.',
+  'account.tooManyAttempts': 'Trop d’essais. Attends une minute et réessaie.',
+  'account.alreadyRegistered': 'Ce courriel a déjà un compte. Essaie plutôt de te connecter.',
+  'account.weakPassword': 'Choisis un mot de passe plus fort (au moins 8 caractères).',
+  'account.authFailed': 'Oups, un problème est survenu. Réessaie.',
   'account.passwordHint': 'Au moins 8 caractères.',
 
   'privacy.title': 'Politique de confidentialité',
