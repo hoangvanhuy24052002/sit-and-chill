@@ -1,7 +1,16 @@
 import { colors } from '@sitchill/ui';
 
-/** Placeholder mark: a low plastic street stool with an iced cà phê on top. */
+/** Stylised maple leaf, centred on 0,0 (about 13 units wide). */
+export const MAPLE_LEAF_PATH =
+  'M0-7 1.6-3.6 3.4-4.6 2.8-1 6-2.2 4.6 1 6.4 2 2.2 2.8 1 2.4.8 6h-1.6L-1 2.4l-1.2.4-4.2-.8 1.8-1-1.4-3.2 3.2 1.2-.6-3.6 1.8 1z';
+
+/**
+ * Sit&Chill mark: a low Saigon plastic stool with a phin-filter coffee on top,
+ * and a maple leaf rising as the steam. Maple-red badge, so it reads in both
+ * themes and at 32px. Same artwork as public/brand/logo-mark.svg.
+ */
 export function LogoMark({ size = 40, title }: { size?: number; title?: string }) {
+  const cream = colors.cream[50];
   return (
     <svg
       width={size}
@@ -10,27 +19,40 @@ export function LogoMark({ size = 40, title }: { size?: number; title?: string }
       role={title ? 'img' : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}
+      className="shrink-0"
     >
-      {/* cup */}
-      <path d="M22 6h20l-2.5 22h-15z" fill={colors.cream[100]} stroke={colors.coffee[900]} strokeWidth="2" />
-      <path d="M23.2 15h17.6l-1.6 13H24.8z" fill={colors.coffee[700]} />
-      <path d="M24.3 24h15.4l-.5 4H24.8z" fill={colors.cream[300]} />
-      <rect x="35" y="2" width="2.5" height="14" rx="1" fill={colors.electric[500]} transform="rotate(12 36 9)" />
-      {/* stool seat */}
-      <rect x="10" y="30" width="44" height="7" rx="3" fill={colors.stoolRed[500]} />
-      {/* stool legs */}
-      <path d="M14 37 10 60h6l3-23zM50 37l4 23h-6l-3-23z" fill={colors.stoolRed[600]} />
-      <rect x="18" y="46" width="28" height="4" rx="2" fill={colors.stoolRed[600]} />
+      <rect width="64" height="64" rx="16" fill={colors.maple[600]} />
+      <path
+        d="M24 9.5c-2 2.2 2 4 0 6.5M40 9.5c-2 2.2 2 4 0 6.5"
+        fill="none"
+        stroke={colors.cream[100]}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        opacity=".75"
+      />
+      <path transform="translate(32 12) scale(1.05)" d={MAPLE_LEAF_PATH} fill={colors.lantern[500]} />
+      <rect x="21" y="20" width="22" height="4.5" rx="2.25" fill={colors.cream[100]} />
+      <path d="M25 24.5h14l-.8 4.5H25.8z" fill={colors.cream[100]} />
+      <path d="M23.5 29h17l-2 9.5h-13z" fill={cream} />
+      <path d="M24.6 33h14.8l-1 5.5H25.6z" fill={colors.coffee[700]} />
+      <rect x="12" y="38.5" width="40" height="6.5" rx="3.25" fill={cream} />
+      <path d="M17 45h5.2l-2.6 12H14zM47 45h-5.2l2.6 12H50z" fill={cream} />
+      <rect x="19" y="50" width="26" height="3.2" rx="1.6" fill={cream} />
     </svg>
   );
 }
 
-export function Logo({ size = 40 }: { size?: number }) {
+/** Full logo: mark + "Sit&Chill" wordmark (theme-aware text colours). */
+export function Logo({ size = 40, compact = false }: { size?: number; compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2">
       <LogoMark size={size} />
-      <span className="font-display text-2xl font-extrabold tracking-tight text-ink">
-        SIT<span className="text-primary-ink">&amp;</span>Chill
+      <span
+        className={`font-display font-extrabold leading-none tracking-tight text-ink ${
+          compact ? 'hidden text-2xl sm:inline' : 'text-2xl'
+        }`}
+      >
+        Sit<span className="text-primary-ink">&amp;</span>Chill
       </span>
     </span>
   );

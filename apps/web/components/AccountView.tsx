@@ -10,10 +10,10 @@ import { useCart } from '@/lib/cart/CartProvider';
 import { useI18n } from '@/lib/i18n/client';
 import { publicEnv } from '@/lib/publicEnv';
 import { getBrowserClient } from '@/lib/supabase/browser';
-import { AuthForm } from './AuthForm';
+import { AuthForm, type AuthMode } from './AuthForm';
 import { PhinLoader } from './PhinLoader';
 
-export function AccountView({ next }: { next: string | null }) {
+export function AccountView({ next, mode = 'signIn' }: { next: string | null; mode?: AuthMode }) {
   const { t, locale } = useI18n();
   const router = useRouter();
   const cart = useCart();
@@ -42,6 +42,8 @@ export function AccountView({ next }: { next: string | null }) {
   if (!user) {
     return (
       <AuthForm
+        key={mode}
+        initialMode={mode}
         onSignedIn={() => {
           router.refresh();
           if (next) router.push(next);

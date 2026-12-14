@@ -1,7 +1,7 @@
 import type { MessageKey } from './en.ts';
 
 export const vi: Record<MessageKey, string> = {
-  'app.name': 'SIT&Chill',
+  'app.name': 'Sit&Chill',
   'app.tagline': 'Cà phê vỉa hè Việt Nam tại Burnaby',
   'app.subtagline': 'Đặt trước, kéo ghế nhựa, chill. Vỉa hè Sài Gòn giữa lòng Burnaby.',
 
@@ -61,7 +61,7 @@ export const vi: Record<MessageKey, string> = {
   'home.step1': 'Chọn đồ uống và tuỳ chỉnh: cỡ ly, đá, độ ngọt, loại sữa.',
   'home.step2': 'Thanh toán trực tuyến an toàn. Có Apple Pay và Google Pay.',
   'home.step3': 'Nhận số thứ tự, kéo ghế ngồi và chill.',
-  'home.storyTitle': 'Vì sao là “SIT&Chill”?',
+  'home.storyTitle': 'Vì sao là “Sit&Chill”?',
   'home.story':
     'Ở Sài Gòn, cà phê ngon nhất là ở vỉa hè: ghế nhựa thấp, phin nhỏ giọt chậm rãi, chẳng việc gì phải vội. Chúng mình mang cảm giác ấy đến Burnaby.',
 
@@ -107,7 +107,7 @@ export const vi: Record<MessageKey, string> = {
   'checkout.email': 'Email (để nhận hoá đơn)',
   'checkout.phone': 'Số điện thoại',
   'checkout.marketing':
-    'Có, gửi cho tôi tin tức và ưu đãi của SIT&Chill qua email. Tôi có thể huỷ đăng ký bất cứ lúc nào.',
+    'Có, gửi cho tôi tin tức và ưu đãi của Sit&Chill qua email. Tôi có thể huỷ đăng ký bất cứ lúc nào.',
   'checkout.pickup': 'Giờ lấy món',
   'checkout.asap': 'Sớm nhất có thể (khoảng {minutes} phút)',
   'checkout.scheduled': 'Hẹn giờ',
@@ -156,7 +156,7 @@ export const vi: Record<MessageKey, string> = {
 
   'account.title': 'Tài khoản của bạn',
   'account.signIn': 'Đăng nhập',
-  'account.signUp': 'Tạo tài khoản',
+  'account.signUp': 'Tham gia ngay',
   'account.signOut': 'Đăng xuất',
   'account.email': 'Email',
   'account.password': 'Mật khẩu',
@@ -267,7 +267,7 @@ export const vi: Record<MessageKey, string> = {
   'order.brewing': 'Đồ uống đang được pha',
   'order.readyFun': 'Xong rồi! Ghé lấy nha',
   'order.share': 'Khoe đồ uống',
-  'order.shareText': 'Đang chill với {name} của SIT&Chill',
+  'order.shareText': 'Đang chill với {name} của Sit&Chill',
   'order.shareSaved': 'Đã lưu ảnh. Đăng lên và tag tụi mình nha!',
   'checkout.express': 'Thanh toán nhanh',
   'checkout.orCard': 'Hoặc trả bằng thẻ',
@@ -288,4 +288,34 @@ export const vi: Record<MessageKey, string> = {
   'staff.slug': 'Đường dẫn (slug)',
   'tax.GST_ONLY': 'Chỉ GST (5%)',
   'tax.GST_PST': 'GST + PST (5% + 7%)',
+  'nav.about': 'Giới thiệu',
+  'nav.signIn': 'Đăng nhập',
+  'nav.joinNow': 'Tham gia ngay',
+  'nav.openMenu': 'Mở menu',
+  'nav.closeMenu': 'Đóng menu',
+  'nav.accountFor': 'Tài khoản: {name}',
+  'home.heroTitle': 'Cà phê vỉa hè Sài Gòn, chill giữa Burnaby',
+  'home.heroBody': 'Cà phê phin nhỏ giọt, ghế nhựa thấp và lời chào thân thiện kiểu Canada. Đặt trước rồi ghé lấy nhé.',
+  'home.orderNow': 'Đặt ngay',
+  'home.heroPhotoAlt': 'Ly cà phê sữa đá trên bàn quán cà phê',
+  'home.photoCredit': 'Ảnh: {name} trên {site}',
+  'about.title': 'Về Sit&Chill',
+  'about.eyebrow': 'Sài Gòn × Burnaby',
+  'about.intro': 'Một góc cà phê vỉa hè Sài Gòn, kê ghế ngồi giữa Burnaby.',
+  'about.storyTitle': 'Câu chuyện của tụi mình',
+  'about.story1': 'Ở Sài Gòn, cà phê ngon nhất là ở vỉa hè: ghế nhựa nho nhỏ, phin nhỏ giọt từ từ, bạn bè ngồi tám chuyện và chẳng ai vội vàng.',
+  'about.story2': 'Tụi mình mang cảm giác đó đến Burnaby, BC. Ghế thấp, cà phê phin đậm đà, những buổi chiều thong thả, thêm lời chào ấm áp kiểu Canada.',
+  // TODO(chủ quán): thêm năm khai trương và tên chủ quán. Dòng bắt đầu bằng "TODO" sẽ không hiện trên web.
+  'about.founders': 'TODO: Khai trương năm [năm] bởi [tên chủ quán].',
+  'about.coffeeTitle': 'Cà phê của tụi mình có gì khác',
+  'about.coffeeRobusta': 'Robusta Việt Nam: đậm, thơm mùi sô-cô-la, lượng caffeine gần gấp đôi arabica.',
+  'about.coffeePhin': 'Phin: chiếc phin nhôm nhỏ, nhỏ giọt từng ly chậm rãi ngay trước mặt bạn.',
+  'about.coffeeMilk': 'Sữa đặc: béo ngậy, ngọt vị caramel, đúng kiểu Sài Gòn.',
+  'about.coffeeSignatures': 'Món đặc trưng: cà phê trứng, cà phê muối và cà phê cốt dừa.',
+  'about.bridgeTitle': 'Sài Gòn gặp Canada',
+  'about.bridgeBody': 'Sit&Chill là nhịp cầu giữa hai quê nhà: sự rộn ràng của góc phố Sài Gòn và nét bình yên của bờ biển BC. Cứ đến như bạn vốn là, kéo ghế ngồi và ở lại chút nha.',
+  'about.visitTitle': 'Ghé quán',
+  'about.seeMenu': 'Xem thực đơn',
+  'about.allHours': 'Xem tất cả giờ mở cửa',
+
 };

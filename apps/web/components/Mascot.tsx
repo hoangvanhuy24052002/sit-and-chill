@@ -1,5 +1,5 @@
 /**
- * "Phin", the SIT&Chill mascot: an original cartoon iced-coffee cup with a
+ * "Phin", the Sit&Chill mascot: an original cartoon iced-coffee cup with a
  * little plastic-stool-red straw. Moods: happy (success), sleepy (empty), wink.
  */
 export function Mascot({

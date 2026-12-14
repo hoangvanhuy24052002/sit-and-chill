@@ -5,7 +5,7 @@ export function MenuImage({
   src,
   alt,
   className = '',
-  sizes = '(max-width: 640px) 50vw, 240px',
+  sizes = '(max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 290px',
   priority = false,
 }: {
   src: string | null;

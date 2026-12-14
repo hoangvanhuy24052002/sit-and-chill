@@ -11,6 +11,6 @@ export function getStripe(): Stripe {
   if (!key.startsWith('sk_test_') && process.env.NODE_ENV !== 'production') {
     console.warn('[stripe] Using a non-test key outside production. Double-check STRIPE_SECRET_KEY.');
   }
-  stripe ??= new Stripe(key, { appInfo: { name: 'SIT&Chill' } });
+  stripe ??= new Stripe(key, { appInfo: { name: 'Sit&Chill' } });
   return stripe;
 }

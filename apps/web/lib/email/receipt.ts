@@ -53,7 +53,7 @@ export function renderReceipt(order: OrderView, orderUrl: string): { subject: st
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px">
   <table role="presentation" width="100%" style="max-width:520px;background:#fff;border-radius:16px;padding:24px">
     <tr><td>
-      <h1 style="margin:0 0 4px;font-size:22px;color:${colors.stoolRed[600]}">SIT&amp;Chill</h1>
+      <h1 style="margin:0 0 4px;font-size:22px;color:${colors.maple[700]}">Sit&amp;Chill</h1>
       <p style="margin:0 0 16px">${escape(t('order.title'))}</p>
       <p style="margin:0;font-size:14px">${escape(t('order.pickupNumber'))}</p>
       <p style="margin:4px 0 8px;font-size:48px;font-weight:800;letter-spacing:2px">${escape(order.pickupNumber ?? '')}</p>
@@ -68,12 +68,12 @@ export function renderReceipt(order: OrderView, orderUrl: string): { subject: st
         ${totalRow(t('order.total'), money(order.totalCents), true)}
       </table>
       <p style="margin:24px 0 0"><a href="${escape(orderUrl)}" style="color:${colors.electric[600]}">${escape(t('order.statusLabel'))} →</a></p>
-      <p style="margin:24px 0 0;font-size:12px;color:${colors.coffee[600]}">SIT&amp;Chill · Burnaby, BC · GST/HST registration number: [to be added]</p>
+      <p style="margin:24px 0 0;font-size:12px;color:${colors.coffee[600]}">Sit&amp;Chill · Burnaby, BC · GST/HST registration number: [to be added]</p>
     </td></tr>
   </table></td></tr></table></body></html>`;
 
   const text = [
-    `SIT&Chill: ${t('order.title')}`,
+    `Sit&Chill: ${t('order.title')}`,
     `${t('order.pickupNumber')}: ${order.pickupNumber ?? ''}`,
     pickup,
     '',
@@ -89,7 +89,7 @@ export function renderReceipt(order: OrderView, orderUrl: string): { subject: st
     orderUrl,
   ].join('\n');
 
-  return { subject: `SIT&Chill · ${order.pickupNumber ?? ''} · ${t('order.receipt')}`, html, text };
+  return { subject: `Sit&Chill · ${order.pickupNumber ?? ''} · ${t('order.receipt')}`, html, text };
 }
 
 export async function sendReceiptEmail(order: OrderView, to: string, publicToken: string): Promise<void> {

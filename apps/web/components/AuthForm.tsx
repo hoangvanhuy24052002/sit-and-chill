@@ -4,10 +4,12 @@ import { useId, useState } from 'react';
 import { useI18n } from '@/lib/i18n/client';
 import { getBrowserClient } from '@/lib/supabase/browser';
 
-export function AuthForm({ onSignedIn }: { onSignedIn: () => void }) {
+export type AuthMode = 'signIn' | 'signUp';
+
+export function AuthForm({ onSignedIn, initialMode = 'signIn' }: { onSignedIn: () => void; initialMode?: AuthMode }) {
   const { t, locale } = useI18n();
   const ids = { email: useId(), password: useId(), name: useId(), marketing: useId() };
-  const [mode, setMode] = useState<'signIn' | 'signUp'>('signIn');
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');

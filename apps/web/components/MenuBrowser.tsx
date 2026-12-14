@@ -88,7 +88,7 @@ export function MenuBrowser({ categories, initialCategory }: { categories: MenuC
                     </span>
                   )}
                 </h2>
-                <ul className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3">
+                <ul className="product-grid">
                   {c.items.map((item) => (
                     <MenuItemCard key={item.id} item={item} locale={locale} t={t} />
                   ))}

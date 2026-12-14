@@ -34,7 +34,7 @@ export interface ApiClientOptions {
   fetch?: typeof fetch;
 }
 
-/** Typed client for the SIT&Chill server API (Next.js route handlers). */
+/** Typed client for the Sit&Chill server API (Next.js route handlers). */
 export function createApiClient({ baseUrl, getAccessToken, fetch: fetchImpl }: ApiClientOptions) {
   const doFetch = fetchImpl ?? globalThis.fetch.bind(globalThis);
 

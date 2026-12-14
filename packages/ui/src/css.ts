@@ -32,6 +32,7 @@ export function renderThemeCss(): string {
   lines.push(`  --shadow-card: ${shadows.card};`);
   lines.push(`  --shadow-pop: ${shadows.pop};`);
   lines.push(`  --shadow-lantern: ${shadows.lantern};`);
+  lines.push(`  --shadow-maple: ${shadows.maple};`);
   lines.push('}', '');
 
   lines.push('@theme inline {');

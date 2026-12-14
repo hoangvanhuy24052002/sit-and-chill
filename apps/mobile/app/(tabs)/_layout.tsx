@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import { Text, type ColorValue } from 'react-native';
+import { LogoTitle } from '@/components/Logo';
 import { useCart } from '@/lib/cart';
 import { useI18n } from '@/lib/i18n';
 import { font, fontSizes, useTheme } from '@/lib/theme';
@@ -31,7 +32,7 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: c.canvas },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t('nav.home'), headerTitle: 'SIT&Chill', tabBarIcon: icon('☕') }} />
+      <Tabs.Screen name="index" options={{ title: t('nav.home'), headerTitle: () => <LogoTitle />, tabBarIcon: icon('☕') }} />
       <Tabs.Screen name="menu" options={{ title: t('nav.menu'), tabBarIcon: icon('📜') }} />
       <Tabs.Screen
         name="cart"

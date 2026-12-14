@@ -3,7 +3,7 @@ import { Animated, Easing } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useReduceMotion, useTheme } from '@/lib/theme';
 
-/** "Phin", the SIT&Chill mascot (original art): an iced-coffee cup. Decorative only. */
+/** "Phin", the Sit&Chill mascot (original art): an iced-coffee cup. Decorative only. */
 export function Mascot({ mood = 'happy', size = 110 }: { mood?: 'happy' | 'sleepy' | 'wink'; size?: number }) {
   const { c } = useTheme();
   const reduce = useReduceMotion();

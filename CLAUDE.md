@@ -1,4 +1,4 @@
-# SIT&Chill — project rules
+# Sit&Chill — project rules
 
 Vietnamese café in Burnaby, BC: order-ahead pickup. Monorepo: `apps/web` (Next.js: site, staff board, server API), `apps/mobile` (Expo), `packages/{core,ui,api-client}`, `supabase/`. If code and this file disagree, this file wins. Assumptions go in `ASSUMPTIONS.md`.
 
@@ -26,7 +26,9 @@ Ordering, Stripe payments, pickup numbers (A-001…, daily reset, Pacific time),
 - All copy in en, fr and vi (`packages/core/src/i18n`). Friendly, playful tone.
 
 ## Design
-- Gen Z Saigon sidewalk café: coffee brown and condensed-milk cream base; accents plastic-stool red, electric blue, mango yellow, lotus pink; bamboo green for success. Dark mode "Night Chill" with neon accents and a toggle.
+- "Canada × Saigon": a Saigon sidewalk café in Burnaby. Maple red (`maple`) is the main accent; Saigon warm tones (lantern yellow/orange, coffee brown, condensed-milk cream) are the base; Pacific teal / forest green from the BC coast is the cool accent. Dark mode "Night Chill" uses deep Pacific night-blue with neon accents and a toggle. Brand name shown to users: **Sit&Chill** (logo in `apps/web/public/brand/`, component `components/Logo.tsx`).
+- Motifs (subtle SVG, hero / dividers / empty states only): lanterns, plastic stools, motorbike, gạch bông floor tiles, maple leaves, mountains and the Burnaby/Vancouver skyline.
+- Menu photos: real, free-licence (Unsplash/Pexels) WebP files in `apps/web/public/menu/<slug>.webp`, credited in `public/menu/CREDITS.md`. Product grids use `.product-grid` (1 / 2 / 3 at ≥1024px / 4 at ≥1280px).
 - Rounded cards (20–24px), soft shadows, pill buttons, tilted sticker badges, original illustrations and a coffee-cup mascot (no copied art or brands). Display font for headings, Be Vietnam Pro for body.
 - Accessibility: WCAG 2.1 AA contrast for every colour pair in both themes (checked in `packages/ui/test`), tap targets ≥ 44px, emojis are decorative (`aria-hidden`), respect reduced motion.
 

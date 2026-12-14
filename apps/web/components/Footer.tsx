@@ -9,7 +9,7 @@ export function Footer({ t, store }: { t: Translate; store: StoreInfo | null }) 
         <div className="flex items-start gap-3">
           <LogoMark size={48} />
           <div>
-            <p className="font-display text-xl font-bold">SIT&amp;Chill</p>
+            <p className="font-display text-xl font-bold">Sit&amp;Chill</p>
             <p className="text-sm text-on-inverse night:text-ink">{t('app.tagline')}</p>
           </div>
         </div>
@@ -22,25 +22,30 @@ export function Footer({ t, store }: { t: Translate; store: StoreInfo | null }) 
             {store.phone}
           </address>
         )}
-        <ul className="space-y-1 text-sm">
+        <ul className="space-y-1">
           <li>
-            <Link className="underline-offset-4 hover:underline" href="/store">
+            <Link className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline" href="/about">
+              {t('nav.about')}
+            </Link>
+          </li>
+          <li>
+            <Link className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline" href="/store">
               {t('store.hours')}
             </Link>
           </li>
           <li>
-            <Link className="underline-offset-4 hover:underline" href="/privacy">
+            <Link className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline" href="/privacy">
               {t('privacy.title')}
             </Link>
           </li>
           <li>
-            <Link className="underline-offset-4 hover:underline" href="/staff">
+            <Link className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline" href="/staff">
               {t('nav.staff')}
             </Link>
           </li>
         </ul>
       </div>
-      <div aria-hidden="true" className="h-3 bg-[repeating-linear-gradient(90deg,var(--color-stool-red-500)_0_24px,var(--color-electric-500)_24px_48px,var(--color-mango-500)_48px_72px)]" />
+      <div aria-hidden="true" className="h-3 bg-[repeating-linear-gradient(90deg,var(--color-maple-600)_0_24px,var(--color-lantern-500)_24px_48px,var(--color-pacific-600)_48px_72px)]" />
     </footer>
   );
 }

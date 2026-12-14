@@ -103,7 +103,7 @@ Decisions made where the spec was silent or unclear. Each one can be changed; wh
   - **Medium:** coffees with lots of milk, egg or coconut, plus lotus tea and matcha.
   - **Low:** fruit teas, milk teas and cocoa.
   - **None:** smoothies, juices, sodas and food.
-- **Vietnamese names not given in the spec:** "Cà Phê Ủ Lạnh SIT&Chill" for the cold brew. "Matcha Latte" stays the same in all languages, so no repeated subtitle is shown.
+- **Vietnamese names not given in the spec:** "Cà Phê Ủ Lạnh Sit&Chill" for the cold brew. "Matcha Latte" stays the same in all languages, so no repeated subtitle is shown.
 - **Placeholder images.** New illustrated SVGs were added for the items without art: cold brew, milk tea, coconut, cocoa, berry soda, chè and flan.
 
 **Apps**
@@ -115,3 +115,13 @@ Decisions made where the spec was silent or unclear. Each one can be changed; wh
 - **"Share my drink".** On the web it uses the browser's share sheet with a generated image, or downloads the image where sharing files is not supported. On mobile it uses the system share sheet (`react-native-view-shot` + `expo-sharing`).
 - **"Your usuals"** shows the 4 drinks a signed-in customer orders most (same item and options) from their last 20 orders, at today's prices.
 - **"Trending now"** shows Best Seller items first, then Must Try. It is not based on sales data yet.
+
+## Sit&Chill rebrand and "Canada × Saigon" look (December 14, 2026)
+
+- **Brand name.** Customers now see "Sit&Chill" everywhere: header, page titles, footer, emails, i18n text, Stripe descriptions and the Expo app name. The repo, Supabase project, slugs and database ids are unchanged. The store's display name is updated by the new migration `20261215000000_brand_sit_and_chill.sql`, which only changes a name that still contains "SIT&Chill".
+- **Logo.** An original SVG mark (a low plastic stool, a phin coffee and a maple-leaf "steam" on a maple-red tile) plus the "Sit&Chill" wordmark. Files: `apps/web/public/brand/logo.svg`, `logo-dark.svg` and `logo-mark.svg`. Icons: `app/icon.svg`, `icon.png`, `apple-icon.png`, `favicon.ico`, and the Expo icon in `apps/mobile/assets/`. In the SVG files the wordmark is live text in Baloo 2 (with fallbacks). For print or merch, have a designer convert it to outlines.
+- **Colours.** Maple red `#D52B1E` is the main colour. The light theme keeps the cream and coffee base, with lantern gold and Pacific teal accents. Night Chill now uses deep Pacific night-blue. The semantic token names did not change (`primary`, `blue`, `mango`…), so every component picked up the new colours automatically. All text pairs still pass the AA contrast tests.
+- **Fonts.** Baloo 2 (display) and Be Vietnam Pro (body) already matched the brief (bold and friendly, full Vietnamese support, loaded with `next/font`), so they were kept.
+- **Header.** Signed out, the header shows "Sign in" and "Join now"; signed in, it shows an Account pill with the first name, plus Staff for staff. On narrow phones (under 480px) these buttons sit on their own row so they always fit. Below 1024px, the nav, theme and language are behind a menu button. Only the layout idea comes from large coffee chains: no colours, fonts or wording beyond "Sign in / Join now".
+- **About page.** Every unconfirmed fact sits in `about.founders` and starts with `TODO` in all three i18n files. Lines that start with "TODO" are hidden on the site. The address and hours come from the `stores` table, so the placeholder address there must be replaced too.
+- **Menu grid.** 1 column under 360px, 2 on phones and tablets, 3 from 1024px, 4 from 1280px (web `.product-grid`; the mobile app uses the same breakpoints by screen width). Trending on the home page uses the same grid, showing up to 8 items.

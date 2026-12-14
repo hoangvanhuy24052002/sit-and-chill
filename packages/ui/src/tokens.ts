@@ -1,9 +1,10 @@
 /**
- * SIT&Chill design tokens: the single source of truth for web (Tailwind v4
- * theme.css) and mobile (React Native). A Saigon sidewalk café for students:
- * coffee brown and condensed-milk cream, with plastic-stool red, electric blue,
- * mango yellow and lotus pink accents, bamboo green for success, and a
- * "Night Chill" dark mode with neon-sign accents.
+ * Sit&Chill design tokens: the single source of truth for web (Tailwind v4
+ * theme.css) and mobile (React Native). "Canada × Saigon": a Saigon sidewalk
+ * café in Burnaby. Maple red is the main accent; Saigon warm tones (lantern
+ * yellow/orange, coffee brown, condensed-milk cream) are the base; the BC
+ * coast (Pacific teal, forest green, night blue) is the cool accent and the
+ * "Night Chill" dark mode.
  */
 
 export const colors = {
@@ -22,6 +23,30 @@ export const colors = {
     100: '#FDF0D9',
     200: '#F7E4C4',
     300: '#EBD5B0',
+  },
+  /** Canadian maple-leaf red: the main brand accent. */
+  maple: {
+    800: '#8C1A12',
+    700: '#AE2116',
+    600: '#D52B1E',
+    400: '#FF7A6B',
+    100: '#FDE4E0',
+  },
+  /** BC coast: Pacific teal by day, deep night-blue by night. */
+  pacific: {
+    950: '#0A1820',
+    900: '#10232C',
+    850: '#162E38',
+    800: '#1E3B47',
+    700: '#0B4F5E',
+    600: '#0E6377',
+    400: '#5FCFDC',
+    100: '#DCEFF1',
+  },
+  /** Forest green (BC mountains). */
+  forest: {
+    700: '#1F4D35',
+    500: '#3E7D5A',
   },
   /** Plastic-stool red. */
   stoolRed: {
@@ -54,8 +79,9 @@ export const colors = {
     500: '#4C9A4F',
     100: '#E1F2DC',
   },
-  /** Hội An lantern gold (glows). */
+  /** Saigon lantern gold and orange (glows). */
   lantern: {
+    600: '#F08A24',
     500: '#F2B33D',
     300: '#F8D27F',
     100: '#FDF0CF',
@@ -118,16 +144,16 @@ export const themes: Record<ThemeName, ThemeColors> = {
     muted: colors.coffee[600],
     line: colors.cream[300],
     lineStrong: colors.coffee[800],
-    primary: colors.stoolRed[600],
-    primaryHover: colors.stoolRed[700],
+    primary: colors.maple[600],
+    primaryHover: colors.maple[700],
     onPrimary: colors.white,
-    primaryInk: colors.stoolRed[700],
-    primarySoft: colors.stoolRed[100],
-    blue: colors.electric[600],
+    primaryInk: colors.maple[700],
+    primarySoft: colors.maple[100],
+    blue: colors.pacific[600],
     onBlue: colors.white,
-    blueInk: colors.electric[700],
-    blueSoft: colors.electric[100],
-    mango: colors.mango[500],
+    blueInk: colors.pacific[700],
+    blueSoft: colors.pacific[100],
+    mango: colors.lantern[500],
     onMango: colors.coffee[900],
     mangoInk: colors.mango[700],
     mangoSoft: colors.mango[100],
@@ -141,41 +167,41 @@ export const themes: Record<ThemeName, ThemeColors> = {
     successSoft: colors.bamboo[100],
     inverse: colors.coffee[900],
     onInverse: colors.cream[50],
-    focus: colors.electric[500],
+    focus: colors.pacific[600],
     glow: colors.lantern[500],
   },
   night: {
-    canvas: colors.coffee[950],
-    surface: '#221710',
-    surfaceAlt: '#2E2017',
+    canvas: colors.pacific[950],
+    surface: colors.pacific[900],
+    surfaceAlt: colors.pacific[850],
     ink: '#FDF3E3',
-    muted: '#D9BFA3',
-    line: '#4A3527',
-    lineStrong: '#E8D5BC',
-    primary: colors.neon.red,
-    primaryHover: '#FF8A8A',
-    onPrimary: colors.coffee[950],
-    primaryInk: colors.neon.red,
-    primarySoft: '#3D1716',
-    blue: colors.neon.blue,
-    onBlue: colors.coffee[950],
-    blueInk: colors.neon.blue,
-    blueSoft: '#0F2A3A',
+    muted: '#C3D3D2',
+    line: colors.pacific[800],
+    lineStrong: '#DCE8E6',
+    primary: colors.maple[400],
+    primaryHover: '#FF9A8E',
+    onPrimary: colors.pacific[950],
+    primaryInk: '#FF8D80',
+    primarySoft: '#3B1C1E',
+    blue: colors.pacific[400],
+    onBlue: colors.pacific[950],
+    blueInk: colors.pacific[400],
+    blueSoft: '#0F3742',
     mango: colors.neon.mango,
-    onMango: colors.coffee[950],
+    onMango: colors.pacific[950],
     mangoInk: colors.neon.mango,
-    mangoSoft: '#3A2D0F',
+    mangoSoft: '#382E12',
     lotus: colors.neon.pink,
-    onLotus: colors.coffee[950],
+    onLotus: colors.pacific[950],
     lotusInk: colors.neon.pink,
-    lotusSoft: '#3D1530',
+    lotusSoft: '#3B1A33',
     success: colors.neon.green,
-    onSuccess: colors.coffee[950],
+    onSuccess: colors.pacific[950],
     successInk: colors.neon.green,
-    successSoft: '#10301D',
+    successSoft: '#0F3322',
     inverse: '#FDF3E3',
-    onInverse: colors.coffee[950],
-    focus: colors.neon.blue,
+    onInverse: colors.pacific[950],
+    focus: colors.pacific[400],
     glow: colors.neon.mango,
   },
 };
@@ -186,7 +212,7 @@ export const semantic = themes.light;
 export const fonts = {
   /** UI font with full Vietnamese diacritic support (đ, ư, ơ, ă, ê, ô). */
   sans: 'Be Vietnam Pro',
-  /** Chunky display font for headings; ships a Vietnamese subset. */
+  /** Bold, friendly display font for headings; ships a Vietnamese subset. */
   display: 'Baloo 2',
 } as const;
 
@@ -240,6 +266,8 @@ export const shadows = {
   card: '0 2px 4px rgba(43, 26, 18, 0.06), 0 10px 28px rgba(43, 26, 18, 0.10)',
   pop: '0 4px 0 rgba(43, 26, 18, 0.18)',
   lantern: '0 0 28px 8px rgba(242, 179, 61, 0.55)',
+  /** Maple-red sticker shadow under primary buttons. */
+  maple: '0 4px 0 rgba(140, 26, 18, 0.45)',
 } as const;
 
 export const motion = {

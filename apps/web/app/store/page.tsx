@@ -1,15 +1,12 @@
 import type { Metadata } from 'next';
 import { OpenBadge } from '@/components/OpenBadge';
+import { StoreHours } from '@/components/StoreHours';
 import { UberEatsButton } from '@/components/UberEatsButton';
 import { getSettings, getStore } from '@/lib/data';
 import { getT } from '@/lib/i18n/server';
-import { formatTime, zonedTimeToUtc } from '@sitchill/core';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Visit us' };
-
-// Monday-first display order.
-const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
 export default async function StorePage() {
   const { locale, t } = await getT();
@@ -19,11 +16,6 @@ export default async function StorePage() {
       ? `${store.latitude},${store.longitude}`
       : `${store.addressLine1}, ${store.city}, ${store.province}`;
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
-  // Render "HH:mm" in the visitor's locale (any date works for wall-clock times).
-  const hhmm = (v: string) => {
-    const [h = 0, m = 0] = v.split(':').map(Number);
-    return formatTime(zonedTimeToUtc(2026, 6, 1, h, m, store.timezone), locale, store.timezone);
-  };
 
   return (
     <div className="space-y-8">
@@ -64,22 +56,7 @@ export default async function StorePage() {
           <h2 id="hours-heading" className="mb-4 text-2xl font-bold">
             {t('store.hours')}
           </h2>
-          <table className="w-full">
-            <caption className="sr-only">{t('store.hours')}</caption>
-            <tbody>
-              {WEEK.map((d) => {
-                const h = store.hours.find((x) => x.weekday === d);
-                return (
-                  <tr key={d} className="border-b border-line last:border-0">
-                    <th scope="row" className="py-2 text-left font-semibold">
-                      {t(`store.weekday.${d}` as 'store.weekday.0')}
-                    </th>
-                    <td className="py-2 text-right">{h ? `${hhmm(h.opens)} – ${hhmm(h.closes)}` : t('store.closedAllDay')}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <StoreHours store={store} locale={locale} t={t} />
           <p className="mt-4 text-sm text-muted">America/Vancouver (Pacific Time)</p>
         </section>
       </div>

@@ -13,7 +13,7 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_SECURE: z.string().optional(),
-  EMAIL_FROM: z.string().default('SIT&Chill <receipts@sitchill.example>'),
+  EMAIL_FROM: z.string().default('Sit&Chill <receipts@sitchill.example>'),
   NODE_ENV: z.string().optional(),
 });
 

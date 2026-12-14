@@ -1,5 +1,5 @@
 -- =====================================================================
--- SIT&Chill seed data (local development / demo).
+-- Sit&Chill seed data (local development / demo).
 -- Store, hours, settings, taxes and demo accounts. The menu is in seeds/menu.sql.
 -- Every statement is safe to run again (nothing is duplicated or overwritten).
 -- =====================================================================
@@ -9,7 +9,7 @@
 -- ---------------------------------------------------------------------
 insert into public.stores (id, slug, name, address_line1, city, province, postal_code, country,
                            phone, email, timezone, latitude, longitude, pickup_prefix)
-values ('11111111-1111-4111-8111-111111111111', 'burnaby', 'SIT&Chill Burnaby',
+values ('11111111-1111-4111-8111-111111111111', 'burnaby', 'Sit&Chill Burnaby',
         '0000 Placeholder Street', 'Burnaby', 'BC', 'V5H 0A0', 'CA',
         '(604) 555-0123', 'hello@sitchill.example', 'America/Vancouver',
         49.2276, -123.0076, 'A')

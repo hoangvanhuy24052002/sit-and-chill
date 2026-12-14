@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 // The mobile app consumes the same shared packages as the web app.
 describe('mobile ↔ shared packages', () => {
   it('uses the shared design tokens', () => {
-    expect(colors.stoolRed[600]).toBe(themes.light.primary);
+    expect(colors.maple[600]).toBe(themes.light.primary);
     expect(Object.keys(themes.night)).toEqual(Object.keys(themes.light));
   });
   it('uses the shared BC tax logic (GST everywhere, PST only on GST_PST)', () => {

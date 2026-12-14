@@ -1,7 +1,7 @@
 import type { MessageKey } from './en.ts';
 
 export const fr: Record<MessageKey, string> = {
-  'app.name': 'SIT&Chill',
+  'app.name': 'Sit&Chill',
   'app.tagline': 'Café de rue vietnamien à Burnaby',
   'app.subtagline': 'Commande d’avance, prends un petit tabouret, relaxe. L’ambiance des trottoirs de Saïgon à Burnaby.',
 
@@ -61,7 +61,7 @@ export const fr: Record<MessageKey, string> = {
   'home.step1': 'Choisissez votre boisson et personnalisez-la : taille, glace, sucre, lait.',
   'home.step2': 'Payez en ligne en toute sécurité. Apple Pay et Google Pay acceptés.',
   'home.step3': 'Recevez un numéro de retrait, prenez un tabouret et relaxez.',
-  'home.storyTitle': 'Pourquoi « SIT&Chill » ?',
+  'home.storyTitle': 'Pourquoi « Sit&Chill » ?',
   'home.story':
     'À Saigon, le meilleur café se boit sur le trottoir : de petits tabourets en plastique, un phin qui goutte lentement, et aucune raison de se presser. Nous avons apporté cette ambiance à Burnaby.',
 
@@ -108,7 +108,7 @@ export const fr: Record<MessageKey, string> = {
   'checkout.email': 'Courriel (pour votre reçu)',
   'checkout.phone': 'Téléphone',
   'checkout.marketing':
-    'Oui, envoyez-moi les nouvelles et offres de SIT&Chill par courriel. Je peux me désabonner en tout temps.',
+    'Oui, envoyez-moi les nouvelles et offres de Sit&Chill par courriel. Je peux me désabonner en tout temps.',
   'checkout.pickup': 'Heure de retrait',
   'checkout.asap': 'Dès que possible (environ {minutes} min)',
   'checkout.scheduled': 'Choisir une heure',
@@ -157,7 +157,7 @@ export const fr: Record<MessageKey, string> = {
 
   'account.title': 'Votre compte',
   'account.signIn': 'Se connecter',
-  'account.signUp': 'Créer un compte',
+  'account.signUp': 'Rejoindre',
   'account.signOut': 'Se déconnecter',
   'account.email': 'Courriel',
   'account.password': 'Mot de passe',
@@ -269,7 +269,7 @@ export const fr: Record<MessageKey, string> = {
   'order.brewing': 'Ta boisson infuse',
   'order.readyFun': 'C’est prêt! Viens le chercher',
   'order.share': 'Partager ma boisson',
-  'order.shareText': 'Je relaxe avec {name} de SIT&Chill',
+  'order.shareText': 'Je relaxe avec {name} de Sit&Chill',
   'order.shareSaved': 'Image enregistrée. Publie-la et identifie-nous!',
   'checkout.express': 'Paiement express',
   'checkout.orCard': 'Ou payer par carte',
@@ -290,4 +290,34 @@ export const fr: Record<MessageKey, string> = {
   'staff.slug': 'Adresse web (slug)',
   'tax.GST_ONLY': 'TPS seulement (5 %)',
   'tax.GST_PST': 'TPS + TVP (5 % + 7 %)',
+  'nav.about': 'À propos',
+  'nav.signIn': 'Se connecter',
+  'nav.joinNow': 'Rejoindre',
+  'nav.openMenu': 'Ouvrir le menu',
+  'nav.closeMenu': 'Fermer le menu',
+  'nav.accountFor': 'Compte : {name}',
+  'home.heroTitle': 'Café de rue de Saïgon, chill à Burnaby',
+  'home.heroBody': 'Du café au phin goutte à goutte, de petits tabourets en plastique et un accueil bien canadien. Commande d’avance et passe le chercher.',
+  'home.orderNow': 'Commander',
+  'home.heroPhotoAlt': 'Un verre de café glacé au lait sur une table de café',
+  'home.photoCredit': 'Photo : {name} sur {site}',
+  'about.title': 'À propos de Sit&Chill',
+  'about.eyebrow': 'Saïgon × Burnaby',
+  'about.intro': 'Un petit café de trottoir de Saïgon, installé sur un tabouret à Burnaby.',
+  'about.storyTitle': 'Notre histoire',
+  'about.story1': 'À Saïgon, le meilleur café se boit sur le trottoir : un cà phê vỉa hè avec de minuscules tabourets en plastique, un phin qui goutte lentement, des amis qui jasent et personne de pressé.',
+  'about.story2': 'Nous avons apporté cette ambiance à Burnaby, en C.-B. Des tabourets bas, un café au phin bien corsé et des après-midi tranquilles, avec un accueil chaleureux à la canadienne.',
+  // TODO(propriétaire) : ajouter l’année d’ouverture et le nom des propriétaires. Les lignes qui commencent par « TODO » sont masquées.
+  'about.founders': 'TODO : Ouvert en [année] par [noms des propriétaires].',
+  'about.coffeeTitle': 'Ce qui rend notre café différent',
+  'about.coffeeRobusta': 'Le robusta vietnamien : corsé, chocolaté, avec environ deux fois plus de caféine que l’arabica.',
+  'about.coffeePhin': 'Le phin : un petit filtre en métal qui fait couler chaque tasse lentement, devant toi.',
+  'about.coffeeMilk': 'Le lait concentré sucré : crémeux et caramélisé, à la façon de Saïgon.',
+  'about.coffeeSignatures': 'Nos signatures : café aux œufs fouettés, café à la crème salée et café à la noix de coco.',
+  'about.bridgeTitle': 'Saïgon rencontre le Canada',
+  'about.bridgeBody': 'Sit&Chill est un pont entre deux chez-soi : l’animation d’un coin de rue de Saïgon et le calme de la côte de la C.-B. Viens comme tu es, prends un tabouret et reste un peu.',
+  'about.visitTitle': 'Viens nous voir',
+  'about.seeMenu': 'Voir le menu',
+  'about.allHours': 'Toutes les heures d’ouverture',
+
 };

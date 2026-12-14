@@ -57,7 +57,7 @@ export default function Checkout() {
       if (res.payment.mode === 'stripe') {
         // PaymentSheet: cards, Apple Pay and Google Pay (wallets need a development build).
         const init = await initPaymentSheet({
-          merchantDisplayName: 'SIT&Chill',
+          merchantDisplayName: 'Sit&Chill',
           paymentIntentClientSecret: res.payment.clientSecret,
           applePay: { merchantCountryCode: 'CA' },
           googlePay: { merchantCountryCode: 'CA', currencyCode: 'CAD', testEnv: true },

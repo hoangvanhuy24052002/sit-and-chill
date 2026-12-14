@@ -1,5 +1,5 @@
 -- =====================================================================
--- SIT&Chill menu (CAD, prices in cents).
+-- Sit&Chill menu (CAD, prices in cents).
 -- Safe to run again: categories, option groups, choices and items are
 -- upserted by slug/code, so nothing is ever duplicated.
 --   pnpm db:seed:menu      (local database)
@@ -160,7 +160,7 @@ insert into seed_items values
  'Pha phin nóng từng giọt. Thêm sữa tùy thích.',
  500, null, '{}', '{}', 'high', 'GST_ONLY', '/menu/phin-hot.svg',
  array['sweetness', 'milk', 'extra_shot']),
-('coffee', 'sitchill-cold-brew', 'SIT&Chill Cold Brew', 'Infusion à froid SIT&Chill', 'Cà Phê Ủ Lạnh SIT&Chill',
+('coffee', 'sitchill-cold-brew', 'Sit&Chill Cold Brew', 'Infusion à froid Sit&Chill', 'Cà Phê Ủ Lạnh Sit&Chill',
  'Vietnamese beans steeped cold for 18 hours. Smooth, bold, never bitter.',
  'Grains vietnamiens infusés à froid 18 heures. Doux, corsé, jamais amer.',
  'Hạt cà phê Việt ủ lạnh 18 tiếng. Êm, đậm, không đắng.',

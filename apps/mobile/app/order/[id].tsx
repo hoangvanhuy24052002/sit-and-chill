@@ -74,7 +74,7 @@ export default function OrderScreen() {
   const firstName = first ? itemDisplayName(first, locale) : null;
 
   const share = async () => {
-    const text = t('order.shareText', { name: firstName?.primary ?? 'SIT&Chill' });
+    const text = t('order.shareText', { name: firstName?.primary ?? 'Sit&Chill' });
     try {
       if (shareCard.current && (await Sharing.isAvailableAsync())) {
         const uri = await captureRef(shareCard, { format: 'png', quality: 1 });
@@ -137,7 +137,7 @@ export default function OrderScreen() {
               <MenuImage url={imageUrl} size={64} />
               <View style={{ flexShrink: 1 }}>
                 <ItemName name={firstName} />
-                <Text style={[s.muted, s.bold]}>SIT&Chill</Text>
+                <Text style={[s.muted, s.bold]}>Sit&Chill</Text>
               </View>
             </View>
           )}

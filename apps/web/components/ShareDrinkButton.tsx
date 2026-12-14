@@ -66,7 +66,7 @@ async function drawCard(name: string, subtitle: string, pickup: string, imageUrl
   ctx.fillText(subtitle, 540, 1120, 940);
   ctx.fillStyle = c.red;
   ctx.font = `800 64px ${display}`;
-  ctx.fillText(`SIT&Chill · ${pickup}`, 540, 1240, 940);
+  ctx.fillText(`Sit&Chill · ${pickup}`, 540, 1240, 940);
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }
 
@@ -106,7 +106,7 @@ export function ShareDrinkButton({
     const text = t('order.shareText', { name });
     try {
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], text, title: 'SIT&Chill' });
+        await navigator.share({ files: [file], text, title: 'Sit&Chill' });
         return;
       }
     } catch {

@@ -34,15 +34,15 @@ export function MenuItemCard({
   return (
     <li className={`card group relative flex flex-col overflow-hidden transition-transform hover:-translate-y-1 ${className}`}>
       <div className="relative">
-        <MenuImage src={item.imageUrl} alt="" className="aspect-[4/3]" priority={priority} />
-        <Badges badges={item.badges} t={t} className="absolute left-3 top-3" />
+        <MenuImage src={item.imageUrl} alt={name.primary} className="aspect-square" priority={priority} />
+        <Badges badges={item.badges} t={t} className="absolute left-2 top-2 sm:left-3 sm:top-3" />
         {item.isSoldOut && (
           <span className="absolute inset-x-0 bottom-0 bg-inverse/90 py-1.5 text-center font-bold text-on-inverse">
             {t('menu.soldOut')}
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:gap-3 sm:p-4">
         <Link
           href={`/menu/${item.slug}`}
           data-testid={`menu-item-${item.slug}`}
@@ -50,7 +50,7 @@ export function MenuItemCard({
         >
           <ItemName name={name} size="card" as="h3" />
         </Link>
-        <div className="mt-auto flex items-end justify-between gap-3">
+        <div className="mt-auto flex items-end justify-between gap-2">
           <p className="text-price font-extrabold leading-tight">{price}</p>
           {!item.isSoldOut && <QuickAddButton item={item} />}
         </div>

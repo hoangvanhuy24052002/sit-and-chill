@@ -25,7 +25,7 @@ const baloo = Baloo_2({
 });
 
 export const metadata: Metadata = {
-  title: { default: 'SIT&Chill · Vietnamese coffee in Burnaby', template: '%s · SIT&Chill' },
+  title: { default: 'Sit&Chill · Vietnamese coffee in Burnaby', template: '%s · Sit&Chill' },
   description: 'Order Vietnamese street-café coffee ahead for pickup in Burnaby, BC.',
 };
 

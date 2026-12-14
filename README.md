@@ -1,6 +1,6 @@
-# SIT&Chill — Vietnamese coffee ordering
+# Sit&Chill — Vietnamese coffee ordering
 
-Order-ahead pickup for SIT&Chill in Burnaby, BC. The project has three parts:
+Order-ahead pickup for Sit&Chill in Burnaby, BC. The project has three parts:
 
 - **Web app** (Next.js): the customer site, the staff board and the server API.
 - **Mobile app** (Expo): the customer app for iOS and Android.

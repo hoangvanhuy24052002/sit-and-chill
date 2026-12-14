@@ -27,7 +27,7 @@ export function QuickAddButton({ item, className = '' }: { item: MenuItem; class
         }}
         aria-label={t('menu.quickAdd', { name })}
         data-testid={`quick-add-${item.slug}`}
-        className={`relative z-10 grid h-12 w-12 place-items-center rounded-full border-2 border-ink bg-mango text-2xl font-black text-on-mango shadow-pop transition-transform hover:scale-105 ${pop ? 'bounce-pop' : ''} ${className}`}
+        className={`relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-ink bg-mango text-2xl font-black text-on-mango shadow-pop transition-transform hover:scale-105 ${pop ? 'bounce-pop' : ''} ${className}`}
         onAnimationEnd={() => setPop(false)}
       >
         <span aria-hidden="true">+</span>

@@ -1,5 +1,5 @@
 export const en = {
-  'app.name': 'SIT&Chill',
+  'app.name': 'Sit&Chill',
   'app.tagline': 'Vietnamese street-café coffee in Burnaby',
   'app.subtagline': 'Order ahead, grab a little stool, chill. Saigon sidewalk vibes in Burnaby.',
 
@@ -59,7 +59,7 @@ export const en = {
   'home.step1': 'Pick your drink and make it yours: size, ice, sweetness, milk.',
   'home.step2': 'Pay securely online. Apple Pay and Google Pay welcome.',
   'home.step3': 'Get a pickup number, grab a stool, and chill.',
-  'home.storyTitle': 'Why “SIT&Chill”?',
+  'home.storyTitle': 'Why “Sit&Chill”?',
   'home.story':
     'In Saigon, the best coffee is on the sidewalk: tiny plastic stools, a slow-dripping phin, and nowhere to rush. We brought that feeling to Burnaby.',
 
@@ -105,7 +105,7 @@ export const en = {
   'checkout.email': 'Email (for your receipt)',
   'checkout.phone': 'Phone',
   'checkout.marketing':
-    'Yes, send me SIT&Chill news and offers by email. I can unsubscribe at any time.',
+    'Yes, send me Sit&Chill news and offers by email. I can unsubscribe at any time.',
   'checkout.pickup': 'Pickup time',
   'checkout.asap': 'As soon as possible (about {minutes} min)',
   'checkout.scheduled': 'Schedule a time',
@@ -154,7 +154,7 @@ export const en = {
 
   'account.title': 'Your account',
   'account.signIn': 'Sign in',
-  'account.signUp': 'Create account',
+  'account.signUp': 'Join now',
   'account.signOut': 'Sign out',
   'account.email': 'Email',
   'account.password': 'Password',
@@ -265,7 +265,7 @@ export const en = {
   'order.brewing': 'Your drink is brewing',
   'order.readyFun': 'It’s ready! Come grab it',
   'order.share': 'Share my drink',
-  'order.shareText': 'Chilling with {name} from SIT&Chill',
+  'order.shareText': 'Chilling with {name} from Sit&Chill',
   'order.shareSaved': 'Image saved. Post it and tag us!',
   'checkout.express': 'Express checkout',
   'checkout.orCard': 'Or pay with card',
@@ -286,6 +286,39 @@ export const en = {
   'staff.slug': 'Web address (slug)',
   'tax.GST_ONLY': 'GST only (5%)',
   'tax.GST_PST': 'GST + PST (5% + 7%)',
+
+  // ---- Header (Sign in / Join now) -------------------------------------
+  'nav.about': 'About',
+  'nav.signIn': 'Sign in',
+  'nav.joinNow': 'Join now',
+  'nav.openMenu': 'Open menu',
+  'nav.closeMenu': 'Close menu',
+  'nav.accountFor': 'Account: {name}',
+  // ---- Home hero ------------------------------------------------------
+  'home.heroTitle': 'Saigon street coffee, Burnaby chill',
+  'home.heroBody': 'Slow-drip phin coffee, low plastic stools and a big Canadian welcome. Order ahead and pick it up on your way.',
+  'home.orderNow': 'Order now',
+  'home.heroPhotoAlt': 'A glass of iced coffee with milk on a café table',
+  'home.photoCredit': 'Photo: {name} on {site}',
+  // ---- About page -----------------------------------------------------
+  'about.title': 'About Sit&Chill',
+  'about.eyebrow': 'Saigon × Burnaby',
+  'about.intro': 'A little Saigon sidewalk café, pulled up a stool in Burnaby.',
+  'about.storyTitle': 'Our story',
+  'about.story1': 'In Saigon, the best coffee is on the sidewalk: a cà phê vỉa hè with tiny plastic stools, a phin dripping slowly, friends talking and nowhere to rush.',
+  'about.story2': 'We brought that feeling to Burnaby, BC. Low stools, strong phin coffee and slow afternoons, now with a warm Canadian welcome.',
+  // TODO(owner): add the founding year and the owners' names, e.g. 'Opened in 2027 by Lan and Minh.' Lines starting with "TODO" are hidden on the site.
+  'about.founders': 'TODO: Opened in [year] by [owner names].',
+  'about.coffeeTitle': 'What makes our coffee different',
+  'about.coffeeRobusta': 'Vietnamese robusta: bold, chocolatey and about twice the caffeine of arabica.',
+  'about.coffeePhin': 'The phin: a little metal filter that drips each cup slowly, right in front of you.',
+  'about.coffeeMilk': 'Sweetened condensed milk: the creamy, caramel-sweet Saigon way.',
+  'about.coffeeSignatures': 'Signatures: whipped egg coffee, salted cream coffee and coconut coffee.',
+  'about.bridgeTitle': 'Saigon meets Canada',
+  'about.bridgeBody': 'Sit&Chill is a bridge between two homes: the buzz of a Saigon street corner and the calm of the BC coast. Come as you are, grab a stool and stay a while.',
+  'about.visitTitle': 'Visit us',
+  'about.seeMenu': 'See the menu',
+  'about.allHours': 'All opening hours',
 } as const;
 
 export type MessageKey = keyof typeof en;

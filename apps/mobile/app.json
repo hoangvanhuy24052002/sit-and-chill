@@ -1,6 +1,7 @@
 {
   "expo": {
-    "name": "SIT&Chill",
+    "name": "Sit&Chill",
+    "icon": "./assets/icon.png",
     "slug": "sit-and-chill",
     "scheme": "sitchill",
     "version": "0.1.0",
@@ -12,7 +13,11 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "ca.sitchill.app"
+      "package": "ca.sitchill.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#D52B1E"
+      }
     },
     "plugins": [
       "expo-router",

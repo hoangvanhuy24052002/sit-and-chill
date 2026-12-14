@@ -214,7 +214,7 @@ export async function createCheckout(
         currency: 'cad',
         automatic_payment_methods: { enabled: true }, // cards, Apple Pay, Google Pay
         metadata: { order_id: orderId, store_id: publicEnv.storeId },
-        description: `SIT&Chill order ${orderId.slice(0, 8)}`,
+        description: `Sit&Chill order ${orderId.slice(0, 8)}`,
       },
       { idempotencyKey: `order-${orderId}` },
     );

@@ -39,7 +39,7 @@ test.describe('customer checkout → staff board → live status', () => {
     // Checkout as guest
     await page.getByLabel('Name for the order').fill('Linh E2E');
     await page.getByLabel('Email (for your receipt)').fill('linh.e2e@example.com');
-    const marketing = page.getByRole('checkbox', { name: /SIT&Chill news/ });
+    const marketing = page.getByRole('checkbox', { name: /Sit&Chill news/ });
     await expect(marketing).not.toBeChecked(); // CASL: never pre-checked
     await page.getByTestId('continue-to-payment').click();
     await page.getByTestId('mock-pay').click();
@@ -71,10 +71,18 @@ test.describe('customer checkout → staff board → live status', () => {
 
   test('switches language to French and Vietnamese', async ({ page }) => {
     await page.goto('/');
-    await page.getByTestId('language-switcher').selectOption('fr');
-    await expect(page.getByRole('link', { name: 'Commander pour emporter' })).toBeVisible();
+    // On phones the language switcher lives behind the header menu button.
+    const switcher = page.locator('[data-testid="language-switcher"]:visible');
+    const openMenu = async () => {
+      if ((await switcher.count()) === 0) await page.getByTestId('header-menu-button').click();
+    };
+    await openMenu();
+    await switcher.selectOption('fr');
+    await expect(page.getByTestId('hero-order-now')).toHaveText(/Commander/);
+    await expect(page.getByRole('link', { name: 'Commander', exact: true })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
-    await page.getByTestId('language-switcher').selectOption('vi');
-    await expect(page.getByRole('link', { name: 'Đặt món mang đi' })).toBeVisible();
+    await openMenu();
+    await switcher.selectOption('vi');
+    await expect(page.getByRole('link', { name: 'Đặt ngay', exact: true })).toBeVisible();
   });
 });
