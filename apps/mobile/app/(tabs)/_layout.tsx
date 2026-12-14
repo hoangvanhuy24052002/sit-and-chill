@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
-import { Text, type ColorValue } from 'react-native';
+import { Text, View, type ColorValue } from 'react-native';
+import { LanguagePicker } from '@/components/LanguagePicker';
 import { LogoTitle } from '@/components/Logo';
 import { useCart } from '@/lib/cart';
 import { useI18n } from '@/lib/i18n';
@@ -30,6 +31,12 @@ export default function TabsLayout() {
         headerShadowVisible: false,
         headerTitleStyle: { fontFamily: font.display, fontSize: 26, color: c.ink },
         sceneStyle: { backgroundColor: c.canvas },
+        // VN | EN | FR at the top-right of every tab, like the website header.
+        headerRight: () => (
+          <View style={{ marginRight: 12 }}>
+            <LanguagePicker />
+          </View>
+        ),
       }}
     >
       <Tabs.Screen name="index" options={{ title: t('nav.home'), headerTitle: () => <LogoTitle />, tabBarIcon: icon('☕') }} />
