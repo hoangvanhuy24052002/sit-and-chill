@@ -75,6 +75,8 @@ export const fr: Record<MessageKey, string> = {
   'menu.empty': 'Le menu est en train d’infuser. Revenez bientôt.',
   'menu.customize': 'Personnaliser',
   'menu.categories': 'Catégories du menu',
+  'menu.categoriesButton': 'Catégories',
+  'menu.filtersTitle': 'Filtrer le menu',
 
   'item.addToCart': 'Ajouter au panier · {price}',
   'item.quantity': 'Quantité',

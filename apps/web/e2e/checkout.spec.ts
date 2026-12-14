@@ -23,8 +23,9 @@ test.describe('customer checkout → staff board → live status', () => {
     await page.getByTestId('add-to-cart').click();
     await expect(page.getByText('Added to your cart')).toBeVisible();
 
-    // Quick add a GST+PST soda straight from the menu (2 taps: Soda tab, +)
+    // Quick add a GST+PST soda straight from the menu (Categories → Soda, then +)
     await page.goto('/menu');
+    await page.getByTestId('categories-button').click();
     await page.getByTestId('category-tab-soda').click();
     await page.getByTestId('quick-add-soda-chanh').click();
     await expect(page.getByTestId('cart-bar')).toContainText('$12.50');
@@ -77,12 +78,12 @@ test.describe('customer checkout → staff board → live status', () => {
       if ((await switcher.count()) === 0) await page.getByTestId('header-menu-button').click();
     };
     await openMenu();
-    await switcher.selectOption('fr');
+    await switcher.getByRole('button', { name: 'Français' }).click();
     await expect(page.getByTestId('hero-order-now')).toHaveText(/Commander/);
     await expect(page.getByRole('link', { name: 'Commander', exact: true })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
     await openMenu();
-    await switcher.selectOption('vi');
+    await switcher.getByRole('button', { name: 'Tiếng Việt' }).click();
     await expect(page.getByRole('link', { name: 'Đặt ngay', exact: true })).toBeVisible();
   });
 });

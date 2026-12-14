@@ -63,13 +63,13 @@ describe('design tokens', () => {
   });
 
   it('type scale meets the size rules', () => {
-    expect(fontSizes.base).toBeGreaterThanOrEqual(17);
-    expect(fontSizes.cardName).toBeGreaterThanOrEqual(20);
+    expect(fontSizes.base).toBeGreaterThanOrEqual(16);
+    expect(fontSizes.cardName).toBeGreaterThanOrEqual(18);
     expect(fontSizes.cardName).toBeLessThanOrEqual(22);
-    expect(fontSizes.itemTitle).toBeGreaterThanOrEqual(28);
+    expect(fontSizes.itemTitle).toBeGreaterThanOrEqual(26);
     expect(fontSizes.itemTitle).toBeLessThanOrEqual(32);
-    expect(fontSizes.price).toBeGreaterThanOrEqual(18);
-    expect(fontSizes.subtitle).toBeGreaterThanOrEqual(15);
+    expect(fontSizes.price).toBeGreaterThanOrEqual(17);
+    expect(fontSizes.subtitle).toBeGreaterThanOrEqual(14);
     expect(fontSizes.pickup).toBeGreaterThanOrEqual(72);
   });
 });

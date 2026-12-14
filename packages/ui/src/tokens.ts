@@ -241,23 +241,23 @@ export const radii = {
 
 /** Type scale in px, shared by web and mobile. */
 export const fontSizes = {
-  xs: 14,
-  sm: 15,
-  /** Body text: at least 17px. */
-  base: 17,
-  lg: 19,
-  xl: 21,
-  '2xl': 26,
-  '3xl': 32,
-  '4xl': 40,
-  /** Menu card item name (20–22). */
-  cardName: 21,
-  /** Item details title (28–32). */
-  itemTitle: 30,
-  /** Prices (18–20, bold). */
-  price: 19,
-  /** Vietnamese (secondary) name (15–16). */
-  subtitle: 16,
+  xs: 13,
+  sm: 14,
+  /** Body text: at least 16px. */
+  base: 16,
+  lg: 18,
+  xl: 20,
+  '2xl': 24,
+  '3xl': 29,
+  '4xl': 36,
+  /** Menu card item name (18–22). */
+  cardName: 19,
+  /** Item details title (26–32). */
+  itemTitle: 28,
+  /** Prices (17–20, bold). */
+  price: 18,
+  /** Vietnamese (secondary) name (14–16). */
+  subtitle: 15,
   /** Pickup number on the confirmation screen and staff board (≥ 72). */
   pickup: 88,
 } as const;

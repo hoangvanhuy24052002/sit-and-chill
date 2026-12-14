@@ -73,6 +73,8 @@ export const en = {
   'menu.empty': 'The menu is being brewed. Check back soon.',
   'menu.customize': 'Customize',
   'menu.categories': 'Menu categories',
+  'menu.categoriesButton': 'Categories',
+  'menu.filtersTitle': 'Filter the menu',
 
   'item.addToCart': 'Add to cart · {price}',
   'item.quantity': 'Quantity',

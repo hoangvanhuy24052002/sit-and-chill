@@ -22,7 +22,7 @@ Ordering, Stripe payments, pickup numbers (A-001…, daily reset, Pacific time),
 ## Names and text
 - The UI language's name is the main name; Vietnamese is the subtitle. English UI: English main, Vietnamese below. French UI: French main, Vietnamese below. Vietnamese UI: Vietnamese main, English below. Applies everywhere (menu, item, cart, checkout, receipts, staff board, mobile) and to category titles. Use `itemDisplayName()` / `categoryDisplayName()` from `@sitchill/core`.
 - Main name bold and larger; subtitle smaller, muted, full accents, still AA contrast.
-- Sizes from `packages/ui` tokens (web and mobile share them): body ≥ 17px, card names 20–22px, item title 28–32px, prices 18–20px bold, Vietnamese subtitle 15–16px, pickup number ≥ 72px. Long names wrap; never truncate with "…". Mobile respects the phone's font scaling.
+- Sizes from `packages/ui` tokens (web and mobile share them): body ≥ 16px, card names 18–22px, item title 26–32px, prices 17–20px bold, Vietnamese subtitle 14–16px, pickup number ≥ 72px. Long names wrap; never truncate with "…". Mobile respects the phone's font scaling.
 - All copy in en, fr and vi (`packages/core/src/i18n`). Friendly, playful tone.
 
 ## Design

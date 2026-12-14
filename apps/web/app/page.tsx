@@ -42,7 +42,7 @@ export default async function HomePage() {
             <p className="flex items-center gap-2 text-lg font-bold text-primary-ink">
               <MapleLeaf size={22} /> {t(greetingKey(store.timezone))} <span aria-hidden="true">👋</span>
             </p>
-            <h1 className="neon text-4xl font-extrabold sm:text-6xl">{t('home.heroTitle')}</h1>
+            <h1 className="neon text-4xl font-extrabold sm:text-5xl">{t('home.heroTitle')}</h1>
             <p className="max-w-xl text-lg text-muted">{t('home.heroBody')}</p>
             <OpenBadge store={store} paused={settings.onlineOrderingPaused} locale={locale} t={t} />
             <div className="flex flex-wrap gap-3 pt-1">

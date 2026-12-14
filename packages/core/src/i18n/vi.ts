@@ -75,6 +75,8 @@ export const vi: Record<MessageKey, string> = {
   'menu.empty': 'Thực đơn đang được pha. Bạn quay lại sau nhé.',
   'menu.customize': 'Tuỳ chỉnh',
   'menu.categories': 'Danh mục thực đơn',
+  'menu.categoriesButton': 'Danh mục',
+  'menu.filtersTitle': 'Lọc thực đơn',
 
   'item.addToCart': 'Thêm vào giỏ · {price}',
   'item.quantity': 'Số lượng',
