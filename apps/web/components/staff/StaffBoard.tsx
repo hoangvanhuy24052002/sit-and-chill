@@ -122,13 +122,24 @@ export function StaffBoard() {
           return [...rest, order].sort((a, b) => (a.paid_at ?? '').localeCompare(b.paid_at ?? ''));
         });
       },
-      setConnected,
+      (live) => {
+        setConnected(live);
+        // Catch up on anything that happened while the connection was down.
+        if (live) void loadAll();
+      },
     );
     // Safety net if a realtime message is missed.
-    const interval = setInterval(() => void loadAll(), 60_000);
+    const interval = setInterval(() => void loadAll(), 20_000);
+    // Tablets and laptops drop the live connection while asleep or in a background tab:
+    // refresh as soon as the board is visible again.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void loadAll();
+    };
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       unsubscribe();
       clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [loadAll, notifyNew]);
 

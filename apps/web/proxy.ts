@@ -18,7 +18,9 @@ export async function proxy(request: NextRequest) {
       },
     },
   );
-  await supabase.auth.getUser();
+  // getClaims() refreshes the session cookie when needed and verifies the login locally
+  // (asymmetric JWT keys), so most page loads skip a round trip to Supabase Auth.
+  await supabase.auth.getClaims();
   return response;
 }
 

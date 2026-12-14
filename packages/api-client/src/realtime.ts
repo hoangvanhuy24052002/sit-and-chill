@@ -51,16 +51,28 @@ export function subscribeToStoreOrders(
   onChange: (row: Record<string, unknown>, eventType: 'INSERT' | 'UPDATE' | 'DELETE') => void,
   onConnectionChange?: (connected: boolean) => void,
 ): () => void {
-  const channel = client
-    .channel(`store-orders:${storeId}`)
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'orders', filter: `store_id=eq.${storeId}` },
-      (payload: { new: Record<string, unknown>; eventType: 'INSERT' | 'UPDATE' | 'DELETE' }) =>
-        onChange(payload.new, payload.eventType),
-    )
-    .subscribe((state: string) => onConnectionChange?.(state === 'SUBSCRIBED'));
+  let channel: ReturnType<AnySupabaseClient['channel']> | null = null;
+  let stopped = false;
+  void (async () => {
+    // Load the signed-in staff member's token BEFORE joining. If we join first, Realtime
+    // treats us as an anonymous visitor and RLS silently hides every order change,
+    // even though the channel still reports SUBSCRIBED ("Live").
+    const { data } = await client.auth.getSession();
+    if (stopped) return;
+    if (data.session) await client.realtime.setAuth(data.session.access_token);
+    if (stopped) return;
+    channel = client
+      .channel(`store-orders:${storeId}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'orders', filter: `store_id=eq.${storeId}` },
+        (payload: { new: Record<string, unknown>; eventType: 'INSERT' | 'UPDATE' | 'DELETE' }) =>
+          onChange(payload.new, payload.eventType),
+      )
+      .subscribe((state: string) => onConnectionChange?.(state === 'SUBSCRIBED'));
+  })();
   return () => {
-    void client.removeChannel(channel);
+    stopped = true;
+    if (channel) void client.removeChannel(channel);
   };
 }
