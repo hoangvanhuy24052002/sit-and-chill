@@ -65,13 +65,15 @@ export function StaffBoard() {
   const [announcement, setAnnouncement] = useState('');
   const [error, setError] = useState<string | null>(null);
   const audioRef = useRef<AudioContext | null>(null);
+  // A ref (not just state) so the realtime callback always sees the latest on/off choice.
+  const soundOnRef = useRef(false);
   const knownIds = useRef<Set<string>>(new Set());
   const initialised = useRef(false);
 
   const notifyNew = useCallback(
     (order: BoardOrder) => {
       setAnnouncement(t('staff.newOrder', { number: order.pickup_number }));
-      if (audioRef.current) chime(audioRef.current);
+      if (soundOnRef.current && audioRef.current) chime(audioRef.current);
     },
     [t],
   );
@@ -162,11 +164,16 @@ export function StaffBoard() {
     }
   };
 
-  const enableSound = () => {
-    audioRef.current ??= new AudioContext();
-    void audioRef.current.resume();
-    chime(audioRef.current);
-    setSoundOn(true);
+  /** On/off switch. Browsers only allow sound after a click, so the audio is created here. */
+  const toggleSound = () => {
+    const next = !soundOnRef.current;
+    soundOnRef.current = next;
+    setSoundOn(next);
+    if (next) {
+      audioRef.current ??= new AudioContext();
+      void audioRef.current.resume();
+      chime(audioRef.current); // test chime so staff know it works
+    }
   };
 
   const columnStyle: Record<string, string> = {
@@ -184,7 +191,7 @@ export function StaffBoard() {
             <span aria-hidden="true" className={`h-3 w-3 rounded-full ${connected ? 'bg-success' : 'bg-line'}`} />
             {connected ? t('staff.live') : t('staff.offline')}
           </span>
-          <button type="button" className={`btn ${soundOn ? 'btn-secondary' : 'btn-blue'}`} onClick={enableSound} aria-pressed={soundOn}>
+          <button type="button" className={`btn ${soundOn ? 'btn-secondary' : 'btn-blue'}`} onClick={toggleSound} aria-pressed={soundOn} data-testid="sound-toggle">
             {soundOn ? `🔔 ${t('staff.soundOn')}` : `🔕 ${t('staff.enableSound')}`}
           </button>
         </div>
