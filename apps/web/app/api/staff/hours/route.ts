@@ -1,6 +1,7 @@
 import { storeHoursSchema } from '@sitchill/core';
 import { requireStaff } from '@/lib/api/auth';
 import { handler, ok, parseBody } from '@/lib/api/http';
+import { invalidatePublicData } from '@/lib/data';
 import { publicEnv } from '@/lib/publicEnv';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -16,5 +17,6 @@ export const PUT = handler(async (req: Request) => {
       .insert(hours.map((h) => ({ store_id: publicEnv.storeId, weekday: h.weekday, opens: h.opens, closes: h.closes })));
     if (error) throw error;
   }
+  invalidatePublicData();
   return ok({ saved: true });
 });

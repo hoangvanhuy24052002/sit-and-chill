@@ -1,6 +1,7 @@
 import { choicePatchSchema, uuidSchema } from '@sitchill/core';
 import { requireStaff } from '@/lib/api/auth';
 import { ApiError, handler, ok, parseBody } from '@/lib/api/http';
+import { invalidatePublicData } from '@/lib/data';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export const PATCH = handler(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
@@ -23,5 +24,6 @@ export const PATCH = handler(async (req: Request, ctx: { params: Promise<{ id: s
     .maybeSingle();
   if (error) throw error;
   if (!data) throw new ApiError(404, 'NOT_FOUND', 'Choice not found');
+  invalidatePublicData();
   return ok({ id: data.id });
 });

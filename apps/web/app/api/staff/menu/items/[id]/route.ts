@@ -1,6 +1,7 @@
 import { menuItemPatchSchema, uuidSchema } from '@sitchill/core';
 import { requireStaff } from '@/lib/api/auth';
 import { ApiError, handler, ok, parseBody } from '@/lib/api/http';
+import { invalidatePublicData } from '@/lib/data';
 import { updateMenuItem } from '@/lib/api/staffMenu';
 
 export const PATCH = handler(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
@@ -11,5 +12,7 @@ export const PATCH = handler(async (req: Request, ctx: { params: Promise<{ id: s
   if (patch.taxCategoryCode !== undefined && role !== 'owner') {
     throw new ApiError(403, 'OWNER_ONLY', 'Only the owner can change tax categories');
   }
-  return ok(await updateMenuItem(id.data, patch));
+  const updated = await updateMenuItem(id.data, patch);
+  invalidatePublicData();
+  return ok(updated);
 });

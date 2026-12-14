@@ -1,6 +1,7 @@
 import { choiceCreateSchema } from '@sitchill/core';
 import { requireStaff } from '@/lib/api/auth';
 import { ApiError, handler, ok, parseBody } from '@/lib/api/http';
+import { invalidatePublicData } from '@/lib/data';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export const POST = handler(async (req: Request) => {
@@ -22,5 +23,6 @@ export const POST = handler(async (req: Request) => {
   if (error?.code === '23505') throw new ApiError(409, 'CODE_TAKEN', 'This choice already exists');
   if (error?.code === '23503') throw new ApiError(404, 'NOT_FOUND', 'Option group not found');
   if (error) throw error;
+  invalidatePublicData();
   return ok({ id: data.id }, { status: 201 });
 });

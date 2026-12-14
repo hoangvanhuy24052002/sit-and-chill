@@ -1,6 +1,7 @@
 import { settingsUpdateSchema } from '@sitchill/core';
 import { requireStaff } from '@/lib/api/auth';
 import { handler, ok, parseBody } from '@/lib/api/http';
+import { invalidatePublicData } from '@/lib/data';
 import { publicEnv } from '@/lib/publicEnv';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -19,5 +20,6 @@ export const PUT = handler(async (req: Request) => {
   }
   const { error } = await createAdminClient().from('settings').update(row).eq('store_id', publicEnv.storeId);
   if (error) throw error;
+  invalidatePublicData();
   return ok({ saved: true, appliedAs: role });
 });
